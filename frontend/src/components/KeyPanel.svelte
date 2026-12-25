@@ -25,6 +25,7 @@
   let confirm = $state<{ open: boolean; key: any; loading: boolean; error: string }>({ open: false, key: null, loading: false, error: '' });
   let rotatingId = $state('');
   let canManage = $derived(canManageKeys($role));
+  function canOperateKey(k: any) { return canManage && ($role !== 'developer' || k.owner === '应用开发者'); }
 
   async function load(showLoading = true) {
     if (showLoading) loading = true;
@@ -76,7 +77,7 @@
   }
 
   function askDisable(k: any) {
-    if (!canManage) return;
+    if (!canOperateKey(k)) return;
     confirm = { open: true, key: k, loading: false, error: '' };
   }
   async function doDisable() {
@@ -94,7 +95,7 @@
   }
 
   async function rotate(k: any) {
-    if (!canManage) return;
+    if (!canOperateKey(k)) return;
     rotatingId = k.id;
     try {
       const res = await apiJson<any>(`/api-keys/${encodeURIComponent(k.id)}/rotate`, 'POST', {});
@@ -146,7 +147,7 @@
               <td><StatusTag status={k.status} /></td>
               <td class="small">{k.lastCalledAt ? fmtDate(k.lastCalledAt) : '尚未调用'}</td>
               <td class="actions">
-                {#if canManage && k.status === '启用'}
+                {#if canOperateKey(k) && k.status === '启用'}
                   <button class="link-btn" type="button" data-testid="key-disable" onclick={() => askDisable(k)}>停用</button>
                   <button class="link-btn" type="button" onclick={() => rotate(k)} disabled={rotatingId === k.id}>{rotatingId === k.id ? '轮换中…' : '轮换'}</button>
                 {:else}

@@ -27,6 +27,7 @@
   const TABS = ['模型资源池建设', '四维能力评估体系', '准入机制', '模型服务广场与 Token 运营', '统一 API 接入能力', '供应商快速接入'];
   const SUBTABS = ['模型服务展示与发现', '调用密钥管理', '调用路由与偏好设置', '个人使用与调用统计', '运营侧管理', '分级权限使用', '运营看板与统计'];
   let activeTab = $state(Math.min(Math.max(initialTab, 0), TABS.length - 1));
+  let isGuest = $derived($role === 'guest');
   let subTab = $state(0);
 
   // shared data
@@ -66,7 +67,8 @@
     finally { capabilitiesLoading = false; }
   }
 
-  $effect(() => { $role; loadModels(); loadSuppliers(); });
+  $effect(() => { $role; loadModels(); if ($role !== 'guest') loadSuppliers(); });
+  $effect(() => { if (isGuest) { activeTab = 3; subTab = 0; } });
   $effect(() => { if (activeTab === 4) loadCapabilities(); });
   $effect(() => { if (activeTab === 3 && subTab === 3) loadUsage(); });
   $effect(() => { if (activeTab === 3 && subTab === 6) loadUsage(); });
@@ -396,7 +398,9 @@
 
 <div class="tabs">
   {#each TABS as t, i}
-    <button class="tab {activeTab === i ? 'active' : ''}" type="button" onclick={() => { activeTab = i; }}>{t}</button>
+    {#if !isGuest || i === 3}
+      <button class="tab {activeTab === i ? 'active' : ''}" type="button" onclick={() => { activeTab = i; }}>{t}</button>
+    {/if}
   {/each}
 </div>
 
@@ -634,7 +638,9 @@
 {:else if activeTab === 3}
   <div class="subtabs">
     {#each SUBTABS as t, i}
-      <button class="subtab {subTab === i ? 'active' : ''}" type="button" onclick={() => (subTab = i)}>{t}</button>
+      {#if !isGuest || i === 0}
+        <button class="subtab {subTab === i ? 'active' : ''}" type="button" onclick={() => (subTab = i)}>{t}</button>
+      {/if}
     {/each}
   </div>
 

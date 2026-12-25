@@ -302,9 +302,25 @@ type mcpResourceCreateReq struct {
 	Capability map[string]any `json:"capability"`
 }
 
+func (s *Server) mcpOwnerGuard(c *gin.Context, owner, action string) bool {
+	role := c.GetString("role")
+	if role == "platform_admin" || role == "ops" {
+		return true
+	}
+	if role == "developer" && owner != "" && owner == actorDisplay("developer") {
+		return true
+	}
+	s.audit(c, "MCP 权限", action, "应用开发者越权操作非本人创建的 MCP 资源被拒绝", "拒绝", true)
+	s.fail(c, 403, "FORBIDDEN", "应用开发者仅可操作本人创建的 MCP 资源/部署/凭据", "已记录安全审计")
+	return false
+}
+
 func (s *Server) handleListMcpResources(c *gin.Context) {
 	page, pageSize, offset := pageParams(c)
 	q := s.db.Model(&McpResource{})
+	if c.GetString("role") == "developer" {
+		q = q.Where("owner_user = ?", actorDisplay("developer"))
+	}
 	if kind := strings.TrimSpace(c.Query("kind")); kind != "" {
 		q = q.Where("kind = ?", kind)
 	}
@@ -368,7 +384,7 @@ func (s *Server) handleCreateMcpResource(c *gin.Context) {
 	res := McpResource{
 		ID: newID("res"), Name: strings.TrimSpace(req.Name), Kind: req.Kind, Protocol: protocol,
 		Address: strings.TrimSpace(req.Address), Version: version, Capability: capRaw,
-		Status: "可用", CreatedAt: time.Now().UTC(),
+		Status: "可用", OwnerUser: actorDisplay(c.GetString("role")), CreatedAt: time.Now().UTC(),
 	}
 	if err := s.db.Create(&res).Error; err != nil {
 		apiErr(c, err)
@@ -842,6 +858,9 @@ type mcpDeploymentCreateReq struct {
 func (s *Server) handleListMcpDeployments(c *gin.Context) {
 	page, pageSize, offset := pageParams(c)
 	q := s.db.Model(&McpDeployment{})
+	if c.GetString("role") == "developer" {
+		q = q.Where("owner_user = ?", actorDisplay("developer"))
+	}
 	if status := strings.TrimSpace(c.Query("status")); status != "" {
 		q = q.Where("status = ?", status)
 	}
@@ -929,7 +948,8 @@ func (s *Server) handleCreateMcpDeployment(c *gin.Context) {
 	}
 	dep := McpDeployment{
 		ID: newID("dep"), ServiceID: serviceID, Name: strings.TrimSpace(req.Name), Mode: req.Mode, Order: req.Order,
-		Init: "环境/依赖/参数/健康检查", InitConfig: rawJSON(initConfig), TemplateID: templateID,
+		OwnerUser: actorDisplay(c.GetString("role")),
+		Init:      "环境/依赖/参数/健康检查", InitConfig: rawJSON(initConfig), TemplateID: templateID,
 		ServiceIDs: rawJSON(validServiceIDs), Status: "待部署", Progress: 0,
 		Report:    rawJSON(map[string]any{"checks": []string{"资源与依赖校验通过", "模板与初始化参数校验通过"}, "templateId": templateID, "serviceIds": validServiceIDs}),
 		CreatedAt: now,
@@ -948,6 +968,9 @@ func (s *Server) handleGetMcpDeployment(c *gin.Context) {
 		s.notFound(c, "部署任务不存在")
 		return
 	}
+	if !s.mcpOwnerGuard(c, dep.OwnerUser, "查看部署任务") {
+		return
+	}
 	if len(dep.Report) == 0 {
 		dep.Report = rawJSON(map[string]any{})
 	}
@@ -958,6 +981,9 @@ func (s *Server) handleCancelMcpDeployment(c *gin.Context) {
 	var dep McpDeployment
 	if err := s.db.Where("id = ?", c.Param("id")).First(&dep).Error; err != nil {
 		s.notFound(c, "部署任务不存在")
+		return
+	}
+	if !s.mcpOwnerGuard(c, dep.OwnerUser, "取消部署任务") {
 		return
 	}
 	if dep.Status != "待部署" && dep.Status != "部署中" {
@@ -980,6 +1006,9 @@ func (s *Server) handleCancelMcpDeployment(c *gin.Context) {
 func (s *Server) handleListMcpAlerts(c *gin.Context) {
 	page, pageSize, offset := pageParams(c)
 	q := s.db.Model(&McpAlert{})
+	if c.GetString("role") == "developer" {
+		q = q.Where("owner_user = ?", actorDisplay("developer"))
+	}
 	if status := strings.TrimSpace(c.Query("status")); status != "" {
 		q = q.Where("status = ?", status)
 	}
@@ -1020,6 +1049,9 @@ func (s *Server) handleResolveMcpAlert(c *gin.Context) {
 		s.notFound(c, "告警不存在")
 		return
 	}
+	if !s.mcpOwnerGuard(c, alert.OwnerUser, "处置告警") {
+		return
+	}
 	var req mcpAlertResolveReq
 	if !decodeRequired(c, &req) {
 		bindFail(c)
@@ -1051,6 +1083,9 @@ func (s *Server) handleResolveMcpAlert(c *gin.Context) {
 func (s *Server) handleListMcpCredentials(c *gin.Context) {
 	page, pageSize, offset := pageParams(c)
 	q := s.db.Model(&McpCredential{})
+	if c.GetString("role") == "developer" {
+		q = q.Where("owner_user = ?", actorDisplay("developer"))
+	}
 	if status := strings.TrimSpace(c.Query("status")); status != "" {
 		q = q.Where("status = ?", status)
 	}
@@ -1094,7 +1129,7 @@ func (s *Server) handleCreateMcpCredential(c *gin.Context) {
 	credential := "cred-" + randomHex(12)
 	now := time.Now().UTC()
 	row := McpCredential{
-		ID: newID("cred"), AgentName: strings.TrimSpace(req.AgentName), CredPrefix: maskCredPrefix(credential),
+		ID: newID("cred"), AgentName: strings.TrimSpace(req.AgentName), OwnerUser: actorDisplay(c.GetString("role")), CredPrefix: maskCredPrefix(credential),
 		CredHash: hashSecret("mcp-credential", credential), ReadScope: rawJSON(req.ReadScope),
 		ExecuteScope: rawJSON(req.ExecuteScope), Status: "有效", RotatedAt: now.Format(time.RFC3339), CreatedAt: now,
 	}
@@ -1115,6 +1150,9 @@ func (s *Server) handleRotateMcpCredential(c *gin.Context) {
 	var row McpCredential
 	if err := s.db.Where("id = ?", c.Param("id")).First(&row).Error; err != nil {
 		s.notFound(c, "凭据不存在")
+		return
+	}
+	if !s.mcpOwnerGuard(c, row.OwnerUser, "轮换凭据") {
 		return
 	}
 	if row.Status == "已吊销" {
@@ -1144,6 +1182,9 @@ func (s *Server) handleRevokeMcpCredential(c *gin.Context) {
 	var row McpCredential
 	if err := s.db.Where("id = ?", c.Param("id")).First(&row).Error; err != nil {
 		s.notFound(c, "凭据不存在")
+		return
+	}
+	if !s.mcpOwnerGuard(c, row.OwnerUser, "吊销凭据") {
 		return
 	}
 	if err := s.db.Model(&McpCredential{}).Where("id = ?", row.ID).Update("status", "已吊销").Error; err != nil {
@@ -1184,6 +1225,11 @@ type mcpRoutePolicyReq struct {
 }
 
 func (s *Server) handlePutMcpRoutePolicy(c *gin.Context) {
+	if c.GetString("role") == "developer" {
+		s.audit(c, "MCP 路由治理", "保存路由与缓存策略", "应用开发者尝试修改全局路由策略被拒绝", "拒绝", true)
+		s.fail(c, 403, "FORBIDDEN", "应用开发者无权修改全局 MCP 路由与缓存策略", "已记录安全审计")
+		return
+	}
 	var req mcpRoutePolicyReq
 	if !decodeRequired(c, &req) {
 		bindFail(c)

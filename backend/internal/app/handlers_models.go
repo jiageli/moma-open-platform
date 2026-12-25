@@ -747,6 +747,11 @@ func (s *Server) handleModelStatus(c *gin.Context) {
 }
 
 func (s *Server) handleModelVersions(c *gin.Context) {
+	if c.GetString("role") == "guest" {
+		s.audit(c, "生态汇聚", "查看模型版本", "访客尝试查看模型版本被拒绝", "拒绝", true)
+		s.fail(c, 403, "FORBIDDEN", "访客仅可浏览公开模型广场与模型详情", "已记录安全审计")
+		return
+	}
 	var m Model
 	if err := s.db.Where("id = ?", c.Param("id")).First(&m).Error; err != nil {
 		s.notFound(c, "模型不存在")
@@ -1231,9 +1236,25 @@ func apiKeyResponseMap(k ApiKey) gin.H {
 	}
 }
 
+func (s *Server) apiKeyOwnerGuard(c *gin.Context, k *ApiKey, action string) bool {
+	role := c.GetString("role")
+	if role == "platform_admin" || role == "ops" {
+		return true
+	}
+	if role == "developer" && k.OwnerUser == actorDisplay("developer") {
+		return true
+	}
+	s.audit(c, "密钥管理", action, fmt.Sprintf("越权操作调用密钥 %s（归属：%s）被拒绝", k.ID, k.OwnerUser), "拒绝", true)
+	s.fail(c, 403, "FORBIDDEN", "应用开发者仅可操作本人应用的调用密钥", "已记录安全审计")
+	return false
+}
+
 func (s *Server) handleListAPIKeys(c *gin.Context) {
 	page, pageSize, offset := pageParams(c)
 	q := s.db.Model(&ApiKey{})
+	if c.GetString("role") == "developer" {
+		q = q.Where("owner_user = ?", actorDisplay("developer"))
+	}
 	if status := strings.TrimSpace(c.Query("status")); status != "" {
 		q = q.Where("status = ?", status)
 	}
@@ -1363,6 +1384,9 @@ func (s *Server) handleGetAPIKey(c *gin.Context) {
 		s.notFound(c, "调用密钥不存在")
 		return
 	}
+	if !s.apiKeyOwnerGuard(c, &k, "查看调用密钥") {
+		return
+	}
 	s.ok(c, apiKeyResponseMap(k))
 }
 
@@ -1380,6 +1404,9 @@ func (s *Server) handlePatchAPIKey(c *gin.Context) {
 	var k ApiKey
 	if err := s.db.Where("id = ?", c.Param("id")).First(&k).Error; err != nil {
 		s.notFound(c, "调用密钥不存在")
+		return
+	}
+	if !s.apiKeyOwnerGuard(c, &k, "修改调用密钥") {
 		return
 	}
 	if k.Status == "停用" {
@@ -1453,6 +1480,9 @@ func (s *Server) handleDisableAPIKey(c *gin.Context) {
 		s.notFound(c, "调用密钥不存在")
 		return
 	}
+	if !s.apiKeyOwnerGuard(c, &k, "停用调用密钥") {
+		return
+	}
 	if k.Status != "停用" {
 		now := time.Now().UTC()
 		if err := s.db.Model(&ApiKey{}).Where("id = ?", k.ID).Updates(map[string]any{"status": "停用", "disabled_at": now}).Error; err != nil {
@@ -1471,6 +1501,9 @@ func (s *Server) handleEnableAPIKey(c *gin.Context) {
 		s.notFound(c, "调用密钥不存在")
 		return
 	}
+	if !s.apiKeyOwnerGuard(c, &k, "启用调用密钥") {
+		return
+	}
 	if k.Status == "停用" {
 		s.audit(c, "密钥管理", "启用密钥", fmt.Sprintf("尝试重新启用已停用密钥 %s 被拒绝", k.ID), "拒绝", false)
 		s.conflict(c, "停用不可逆，无法重新启用；如需调用请新建调用密钥")
@@ -1483,6 +1516,9 @@ func (s *Server) handleRotateAPIKey(c *gin.Context) {
 	var k ApiKey
 	if err := s.db.Where("id = ?", c.Param("id")).First(&k).Error; err != nil {
 		s.notFound(c, "调用密钥不存在")
+		return
+	}
+	if !s.apiKeyOwnerGuard(c, &k, "轮换调用密钥") {
 		return
 	}
 	if k.Status == "停用" {

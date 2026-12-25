@@ -23,8 +23,8 @@ for _ in $(seq 1 90); do
   sleep 1
 done
 
-# 空库幂等灌种（后端镜像固定路径 /app/moma-server；已存在数据则跳过）
-docker compose -f deploy/docker-compose.yml exec -T backend sh -lc 'MOMA_SEED_ONLY=1 /app/moma-server --seed-only'
+# 空库幂等灌种（后端镜像固定路径 /app/moma-backend；已存在数据则跳过）
+docker compose -f deploy/docker-compose.yml exec -T backend sh -lc 'MOMA_SEED_ONLY=1 /app/moma-backend --seed-only'
 
 MOMA_APP_URL="${MOMA_APP_URL:-http://127.0.0.1:30007}" bash scripts/healthcheck.sh
 echo "[deploy] PASS: 30007 /moma/ 已部署并通过健康检查"

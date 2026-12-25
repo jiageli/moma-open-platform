@@ -301,6 +301,17 @@ expect_one_of() { # got "200 201" name file
 }
 jget() { python3 scripts/gate_assert.py data "$1" "$2"; }
 
+api_auth() { # base method path body out token role
+  local base="$1" method="$2" path="$3" body="${4:-}" out="$5" auth="$6" role="${7:-platform_admin}"
+  local code
+  if [[ "$method" == "GET" ]]; then
+    code="$(curl -sS --max-time 60 -o "$out" -w '%{http_code}' -H "X-MoMA-Role: $role" -H "Authorization: $auth" -H "Accept: application/json" "${base}${path}")"
+  else
+    code="$(curl -sS --max-time 60 -o "$out" -w '%{http_code}' -X "$method" -H "X-MoMA-Role: $role" -H "Authorization: $auth" -H "Content-Type: application/json" --data-binary "$body" "${base}${path}")"
+  fi
+  echo "$code"
+}
+
 # ---------- 8. 真实 AI 三类 + 无 Key 降级 + AI 记录 ----------
 log "8/9 真实 AI 三类（模型在线试用/意图路由/模型探测）+ 无 Key 降级 + API 动线"
 code="$(api POST /models/moma-agri-72b/trial '{"messages":[{"role":"user","content":"请用一句话说明水稻叶片发黄时如何判断是否需要追肥。"}],"temperature":0.2,"maxTokens":128,"stream":false}' "$EVID/ai-trial.json")"
@@ -452,7 +463,29 @@ code="$(api GET /configs "" "$EVID/configs.json")"; expect "$code" "200" "关键
 code="$(api PUT /configs/probe_frequency_public_sec '{"value":10,"reason":"门禁核对"}' "$EVID/config-put.json")"; expect "$code" "200" "更新关键配置" "$EVID/config-put.json"
 
 # ---- 统一推理/批量/鉴权/多模型/编排 ----
-code="$(api POST /infer/chat '{"model":"moma-agri-72b","messages":[{"role":"user","content":"请用一句话说明水稻氮肥追施要点。"}],"temperature":0.2,"maxTokens":128,"stream":false,"routing":{"strategy":"均衡","provider_sort":"latency","fallback":["agri-crop-13b"]}}' "$EVID/infer-chat.json")"; expect "$code" "200" "统一推理 chat" "$EVID/infer-chat.json"
+INFER_KEY_FILE="$EVID/infer-key.json"
+code="$(api POST /api-keys '{"name":"门禁推理密钥-'$RUN'","appName":"门禁推理应用","scopeModels":["moma-agri-72b"],"scopeSuppliers":["全部可信供应商"],"limitType":"token","limitValue":1000000,"period":"day"}' "$INFER_KEY_FILE")"; expect "$code" "201" "创建统一推理密钥" "$INFER_KEY_FILE"
+INFER_KEY_ID="$(jget "$INFER_KEY_FILE" data.id)"
+INFER_SECRET="$(jget "$INFER_KEY_FILE" data.signingSecret)"
+code="$(api POST /api-auth/tokens "{\"keyId\":\"$INFER_KEY_ID\",\"signingSecret\":\"$INFER_SECRET\",\"ttlSec\":300}" "$EVID/infer-token.json")"; expect "$code" "200" "生成统一推理动态令牌" "$EVID/infer-token.json"
+INFER_AUTH="$(jget "$EVID/infer-token.json" data.authorization)"
+[[ "$INFER_AUTH" == "Bearer "* ]] || fail "统一推理动态令牌格式错误"
+code="$(curl -sS --max-time 60 -o "$EVID/infer-noauth.json" -w '%{http_code}' -X POST -H "X-MoMA-Role: platform_admin" -H "Content-Type: application/json" --data-binary '{"model":"moma-agri-72b","messages":[{"role":"user","content":"缺少令牌测试"}],"temperature":0.2,"maxTokens":32,"stream":false}' "$API/infer/chat")"; expect "$code" "401" "统一推理缺 Authorization 必须拒绝" "$EVID/infer-noauth.json"
+# 范围不足的密钥必须 403
+BAD_KEY_FILE="$EVID/infer-badscope-key.json"
+code="$(api POST /api-keys '{"name":"门禁越界推理密钥-'$RUN'","appName":"门禁推理应用","scopeModels":["not-a-model"],"scopeSuppliers":["全部可信供应商"],"limitType":"token","limitValue":100000,"period":"day"}' "$BAD_KEY_FILE")"; expect "$code" "201" "创建越界范围密钥" "$BAD_KEY_FILE"
+BAD_KEY_ID="$(jget "$BAD_KEY_FILE" data.id)"; BAD_SECRET="$(jget "$BAD_KEY_FILE" data.signingSecret)"
+code="$(api POST /api-auth/tokens "{\"keyId\":\"$BAD_KEY_ID\",\"signingSecret\":\"$BAD_SECRET\",\"ttlSec\":300}" "$EVID/infer-badscope-token.json")"; expect "$code" "200" "生成越界范围令牌" "$EVID/infer-badscope-token.json"
+BAD_AUTH="$(jget "$EVID/infer-badscope-token.json" data.authorization)"
+code="$(api_auth "$API" POST /infer/chat '{"model":"moma-agri-72b","messages":[{"role":"user","content":"范围越界测试"}],"temperature":0.2,"maxTokens":32,"stream":false}' "$EVID/infer-badscope.json" "$BAD_AUTH" platform_admin)"; expect "$code" "403" "统一推理密钥范围不足必须拒绝" "$EVID/infer-badscope.json"
+# 额度为 1 的密钥必须 429（在调用上游前拒绝）
+QUOTA_KEY_FILE="$EVID/infer-quota-key.json"
+code="$(api POST /api-keys '{"name":"门禁额度推理密钥-'$RUN'","appName":"门禁推理应用","scopeModels":["全部公开模型"],"scopeSuppliers":["全部可信供应商"],"limitType":"token","limitValue":1,"period":"day"}' "$QUOTA_KEY_FILE")"; expect "$code" "201" "创建小额推理密钥" "$QUOTA_KEY_FILE"
+QUOTA_KEY_ID="$(jget "$QUOTA_KEY_FILE" data.id)"; QUOTA_SECRET="$(jget "$QUOTA_KEY_FILE" data.signingSecret)"
+code="$(api POST /api-auth/tokens "{\"keyId\":\"$QUOTA_KEY_ID\",\"signingSecret\":\"$QUOTA_SECRET\",\"ttlSec\":300}" "$EVID/infer-quota-token.json")"; expect "$code" "200" "生成小额推理令牌" "$EVID/infer-quota-token.json"
+QUOTA_AUTH="$(jget "$EVID/infer-quota-token.json" data.authorization)"
+code="$(api_auth "$API" POST /infer/chat '{"model":"moma-agri-72b","messages":[{"role":"user","content":"额度测试"}],"temperature":0.2,"maxTokens":32,"stream":false}' "$EVID/infer-quota.json" "$QUOTA_AUTH" platform_admin)"; expect "$code" "429" "统一推理密钥额度超限必须拒绝" "$EVID/infer-quota.json"
+code="$(api_auth "$API" POST /infer/chat '{"model":"moma-agri-72b","messages":[{"role":"user","content":"请用一句话说明水稻氮肥追施要点。"}],"temperature":0.2,"maxTokens":128,"stream":false,"routing":{"strategy":"均衡","provider_sort":"latency","fallback":["agri-crop-13b"]}}' "$EVID/infer-chat.json" "$INFER_AUTH" platform_admin)"; expect "$code" "200" "统一推理 chat" "$EVID/infer-chat.json"
 python3 scripts/gate_assert.py chat "$EVID/infer-chat.json"
 code="$(api POST /infer/batch-tasks '{"name":"超限批量","modelId":"agri-crop-13b","fileName":"too-many.jsonl","fileSize":1024,"fileLines":50001}' "$EVID/batch-too-many.json")"; expect_one_of "$code" "413 422" "批量条数超限拒绝" "$EVID/batch-too-many.json"
 code="$(api POST /infer/batch-tasks '{"name":"超大文件","modelId":"agri-crop-13b","fileName":"too-big.jsonl","fileSize":110000000,"fileLines":10}' "$EVID/batch-too-big.json")"; expect "$code" "413" "批量文件超限拒绝" "$EVID/batch-too-big.json"
@@ -520,6 +553,31 @@ code="$(api GET "/sys/orgs" "" "$EVID/restart-org.json")"; expect "$code" "200" 
 code="$(api GET "/mcp/tools/$TOOL_ID" "" "$EVID/restart-tool.json")"; expect "$code" "200" "重启后 MCP 工具持久" "$EVID/restart-tool.json"
 code="$(api GET "/a2a/tasks/$TASK_ID" "" "$EVID/restart-task.json")"; expect "$code" "200" "重启后 A2A 任务持久" "$EVID/restart-task.json"
 code="$(api GET "/ai/runs?kind=model_trial" "" "$EVID/restart-airun.json")"; expect "$code" "200" "重启后 AI 记录持久" "$EVID/restart-airun.json"
+
+# ---- 证据脱敏（一次性密钥/凭据/动态令牌不落盘）----
+python3 - "$EVID" <<'PY'
+import json, sys
+from pathlib import Path
+root=Path(sys.argv[1])
+secret_keys={"apiKey","signingSecret","credential","authorization","Authorization"}
+def scrub(o):
+    if isinstance(o,dict):
+        for k in list(o):
+            if k in secret_keys and isinstance(o[k],str):
+                o[k]="***REDACTED***"
+            else:
+                scrub(o[k])
+    elif isinstance(o,list):
+        for x in o: scrub(x)
+for f in root.rglob("*.json"):
+    try:
+        d=json.loads(f.read_text(encoding="utf-8"))
+        scrub(d)
+        f.write_text(json.dumps(d,ensure_ascii=False,indent=2),encoding="utf-8")
+    except Exception:
+        pass
+print("[gate] 证据 JSON 一次性密钥/凭据/令牌已脱敏")
+PY
 
 # ---- 密钥不泄漏扫描 ----
 log " 密钥/DSN 不泄漏扫描"

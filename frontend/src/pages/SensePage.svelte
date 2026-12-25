@@ -1,7 +1,7 @@
 <script lang="ts">
   import { apiJson, listOf } from '../lib/api';
   import { role, toast } from '../lib/stores';
-  import { isOps, canSysRead, canOperateMcp } from '../lib/permissions';
+  import { isOps, isAdmin, canSysRead, canOperateMcp } from '../lib/permissions';
   import { errText, fmtDate, fmtNum, statusText } from '../lib/format';
   import RoutePreviewPanel from '../components/RoutePreviewPanel.svelte';
   import ProbePanel from '../components/ProbePanel.svelte';
@@ -180,7 +180,7 @@
   }
   $effect(() => { if (activeTab === 9) loadConfigs(); });
   function openCfg(c: any) {
-    if (!isOps($role)) { toast('当前角色仅可查看关键配置', 'warning'); return; }
+    if (!isAdmin($role)) { toast('当前角色仅可查看关键配置', 'warning'); return; }
     cfgRow = c; cfgValue = typeof c.value === 'object' ? JSON.stringify(c.value) : String(c.value);
     cfgReason = ''; cfgError = ''; cfgModal = true;
   }
@@ -453,7 +453,7 @@
               <td>{c.description || '-'}</td>
               <td class="small">{c.changePolicy || '-'}</td>
               <td class="small">{c.updatedBy || '-'}{#if c.updatedAt}<br />{fmtDate(c.updatedAt)}{/if}</td>
-              <td class="actions"><button class="link-btn" type="button" disabled={!isOps($role)} title={!isOps($role) ? '当前角色只读' : '编辑配置'} onclick={() => openCfg(c)}>编辑</button></td>
+              <td class="actions"><button class="link-btn" type="button" disabled={!isAdmin($role)} title={!isAdmin($role) ? '当前角色只读' : '编辑配置'} onclick={() => openCfg(c)}>编辑</button></td>
             </tr>
           {/each}
         </tbody>

@@ -17,7 +17,7 @@ import (
 func validateBearerToken(c *gin.Context, s *Server) (*ApiKey, int, string, string) {
 	raw := strings.TrimSpace(c.GetHeader("Authorization"))
 	if raw == "" {
-		return nil, 0, "", ""
+		return nil, http.StatusUnauthorized, "AUTH_REQUIRED", "缺少 Authorization: Bearer <动态令牌>"
 	}
 	parts := strings.SplitN(raw, " ", 2)
 	if len(parts) != 2 || !strings.EqualFold(parts[0], "Bearer") {
@@ -55,6 +55,74 @@ func validateBearerToken(c *gin.Context, s *Server) (*ApiKey, int, string, strin
 		return nil, http.StatusUnauthorized, "UNAUTHENTICATED", "动态令牌签名无效"
 	}
 	return &key, 0, "", ""
+}
+
+func apiKeyScopeAllow(values []string, candidates ...string) bool {
+	for _, v := range values {
+		v = strings.TrimSpace(v)
+		if v == "" {
+			continue
+		}
+		if v == "全部公开模型" || v == "全部可信供应商" || v == "all" {
+			return true
+		}
+		for _, c := range candidates {
+			if c != "" && v == c {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func apiKeyAllowsModel(k ApiKey, m Model) bool {
+	return apiKeyScopeAllow(jsonStrings(k.ScopeModels), m.ID, m.Name, m.Vendor)
+}
+
+func apiKeyAllowsSupplier(k ApiKey, sp Supplier) bool {
+	return apiKeyScopeAllow(jsonStrings(k.ScopeSuppliers), sp.ID, sp.Name)
+}
+
+func (s *Server) apiKeyQuotaExceeded(k *ApiKey, estimatedTokens int, now time.Time) (bool, string, int) {
+	if k == nil || k.LimitValue <= 0 {
+		return false, "", 0
+	}
+	var start time.Time
+	switch k.Period {
+	case "day":
+		start = time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC)
+	case "month":
+		start = time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.UTC)
+	}
+	q := s.db.Model(&CallLog{}).Where("key_id = ?", k.KeyPrefix)
+	if !start.IsZero() {
+		q = q.Where("occurred_at >= ?", start)
+	}
+	var agg struct {
+		TotalTokens int64
+		Calls       int64
+		Credits     float64
+	}
+	_ = q.Select("COALESCE(SUM(total_tokens),0) AS total_tokens, COUNT(*) AS calls, COALESCE(SUM(credits),0) AS credits").Scan(&agg).Error
+	used := int64(0)
+	switch k.LimitType {
+	case "token":
+		used = agg.TotalTokens
+		if used+int64(estimatedTokens) > k.LimitValue {
+			return true, fmt.Sprintf("调用密钥 %s 的 Token 额度已用尽（周期 %s，上限 %d）", k.ID, k.Period, k.LimitValue), 60
+		}
+	case "calls":
+		used = agg.Calls
+		if used+1 > k.LimitValue {
+			return true, fmt.Sprintf("调用密钥 %s 的调用次数额度已用尽（周期 %s，上限 %d）", k.ID, k.Period, k.LimitValue), 60
+		}
+	case "credits":
+		used = int64(agg.Credits)
+		if used+1 > k.LimitValue {
+			return true, fmt.Sprintf("调用密钥 %s 的积分额度已用尽（周期 %s，上限 %d）", k.ID, k.Period, k.LimitValue), 60
+		}
+	}
+	return false, "", 0
 }
 
 func (s *Server) usageLevelForRole(role string) string {
@@ -176,13 +244,32 @@ func (s *Server) handleInferChat(c *gin.Context) {
 		s.fail(c, authStatus, authCode, authMsg, "")
 		return
 	}
-	now := time.Now().UTC()
-	if key != nil {
-		_ = s.db.Model(&ApiKey{}).Where("id = ?", key.ID).Update("last_called_at", now).Error
+	if key == nil {
+		s.fail(c, http.StatusUnauthorized, "AUTH_REQUIRED", "调用推理接口必须携带 Authorization: Bearer <动态令牌>", "")
+		return
 	}
+	var supplier Supplier
+	if m.SupplierID != "" {
+		_ = s.db.Where("id = ?", m.SupplierID).First(&supplier).Error
+	}
+	if !apiKeyAllowsModel(*key, m) || !apiKeyAllowsSupplier(*key, supplier) {
+		s.audit(c, "API 鉴权", "密钥范围校验", fmt.Sprintf("调用密钥 %s 越权访问模型 %s / 供应商 %s", key.ID, m.ID, m.SupplierID), "拒绝", true)
+		s.fail(c, http.StatusForbidden, "FORBIDDEN", "调用密钥未授权该模型或供应商范围", "请检查密钥设置中的模型/供应商范围")
+		return
+	}
+	now := time.Now().UTC()
+	_ = s.db.Model(&ApiKey{}).Where("id = ?", key.ID).Update("last_called_at", now).Error
 	level := s.usageLevelForRole(c.GetString("role"))
 	policy := s.policyForLevel(level)
 	estimated := estimatePromptTokens(messages)
+	if key != nil {
+		if exceeded, detail, retryAfter := s.apiKeyQuotaExceeded(key, estimated, now); exceeded {
+			c.Header("Retry-After", strconv.Itoa(retryAfter))
+			s.audit(c, "限流", "密钥额度拦截", fmt.Sprintf("调用密钥 %s 额度超限：%s", key.ID, detail), "拒绝", false)
+			s.fail(c, http.StatusTooManyRequests, "QUOTA_EXCEEDED", detail, "请等待额度周期重置或新建更高额度密钥")
+			return
+		}
+	}
 	limiterKey := "role:" + level
 	if key != nil {
 		limiterKey = "key:" + key.ID

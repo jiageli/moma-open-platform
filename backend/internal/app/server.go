@@ -360,17 +360,22 @@ func (s *Server) rbacMiddleware() gin.HandlerFunc {
 			s.denyRequest(c, "未知角色，无法访问")
 			return
 		}
+		if role == "guest" {
+			guestPublic := method == http.MethodGet && (path == "/health" || path == "/meta" || path == "/home/summary" || path == "/models" || (strings.HasPrefix(path, "/models/") && strings.Count(path, "/") == 2))
+			if guestPublic {
+				c.Next()
+				return
+			}
+			s.denyRequest(c, "访客仅可浏览公开模型与平台信息")
+			return
+		}
 		if method == http.MethodGet && isPublicPath(path) {
 			c.Next()
 			return
 		}
-		if role == "guest" {
-			s.denyRequest(c, "访客仅可浏览公开模型与平台信息")
-			return
-		}
 		if role == "ops" {
-			if method != http.MethodGet && (strings.HasPrefix(path, "/sys/orgs") || strings.HasPrefix(path, "/sys/members")) {
-				s.denyRequest(c, "运营人员无权调整组织与成员权限")
+			if method != http.MethodGet && (strings.HasPrefix(path, "/sys/orgs") || strings.HasPrefix(path, "/sys/members") || path == "/configs" || strings.HasPrefix(path, "/configs/")) {
+				s.denyRequest(c, "运营人员无权调整组织、成员权限与关键配置")
 				return
 			}
 			c.Next()

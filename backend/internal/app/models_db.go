@@ -249,6 +249,7 @@ type McpResource struct {
 	Version    string         `json:"version"`
 	Capability datatypes.JSON `json:"capability"`
 	Status     string         `json:"status"`
+	OwnerUser  string         `gorm:"index" json:"owner"`
 	CreatedAt  time.Time      `json:"createdAt"`
 }
 
@@ -301,6 +302,7 @@ func (McpServer) TableName() string { return "mcp_servers" }
 type McpDeployment struct {
 	ID         string         `gorm:"primaryKey" json:"id"`
 	ServiceID  string         `json:"serviceId"`
+	OwnerUser  string         `gorm:"index" json:"owner"`
 	Name       string         `json:"name"`
 	Mode       string         `json:"mode"`
 	Order      string         `json:"order"`
@@ -320,6 +322,7 @@ func (McpDeployment) TableName() string { return "mcp_deployments" }
 type McpAlert struct {
 	ID             string         `gorm:"primaryKey" json:"id"`
 	Level          string         `json:"level"`
+	OwnerUser      string         `gorm:"index" json:"owner"`
 	Type           string         `json:"type"`
 	Target         string         `json:"target"`
 	Threshold      string         `json:"threshold"`
@@ -337,6 +340,7 @@ func (McpAlert) TableName() string { return "mcp_alerts" }
 type McpCredential struct {
 	ID           string         `gorm:"primaryKey" json:"id"`
 	AgentName    string         `json:"agentName"`
+	OwnerUser    string         `gorm:"index" json:"owner"`
 	CredPrefix   string         `json:"credPrefix"`
 	CredHash     string         `json:"-"`
 	ReadScope    datatypes.JSON `json:"readScope"`
@@ -638,15 +642,15 @@ func (c ConfigValue) MarshalJSON() ([]byte, error) {
 }
 
 type SystemConfig struct {
-	Key          string         `gorm:"primaryKey" json:"key"`
-	Value        ConfigValue    `json:"value"`
-	Category     string         `json:"category"`
-	Description  string         `json:"description"`
-	ChangePolicy string         `json:"changePolicy"`
-	UpdatedBy    string         `json:"updatedBy"`
-	Sort         int            `json:"-"`
-	CreatedAt    time.Time      `json:"createdAt,omitempty"`
-	UpdatedAt    time.Time      `json:"updatedAt"`
+	Key          string      `gorm:"primaryKey" json:"key"`
+	Value        ConfigValue `json:"value"`
+	Category     string      `json:"category"`
+	Description  string      `json:"description"`
+	ChangePolicy string      `json:"changePolicy"`
+	UpdatedBy    string      `json:"updatedBy"`
+	Sort         int         `json:"-"`
+	CreatedAt    time.Time   `json:"createdAt,omitempty"`
+	UpdatedAt    time.Time   `json:"updatedAt"`
 }
 
 func (SystemConfig) TableName() string { return "system_configs" }
