@@ -620,10 +620,14 @@ async def run_probe(req: ProbeRequest, settings: Settings, llm: LLMClient) -> di
             actual_model=None,
         )
     prepared = build_probe_messages(req)
+    # Probe is a standard liveness/capability probe: use a practical token budget
+    # even when the caller only asks for a tiny maxTokens (reasoning models may
+    # otherwise return empty content). The real upstream call and usage are kept.
+    probe_max_tokens = max(128, req.effective_max_tokens())
     outcome = await llm.complete(
         prepared,
         temperature=0.0,
-        max_tokens=req.effective_max_tokens(),
+        max_tokens=probe_max_tokens,
         measure_ttft=True,
     )
     latency = outcome.latency_ms or _elapsed_ms(started)
