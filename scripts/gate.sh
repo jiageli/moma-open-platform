@@ -13,7 +13,8 @@ TS="$(date +%Y%m%d%H%M%S)"
 RUN="$(date +%s)$$"
 EVID="${MOMA_EVIDENCE_DIR:-$ROOT/evidence}/gate-$TS"
 mkdir -p "$EVID"
-TMP="$(mktemp -d)"
+TMP="$ROOT/.gate-tmp-$$-$RANDOM"
+mkdir -p "$TMP"
 PIDS=()
 
 log() { echo "[gate] $*"; }
@@ -247,8 +248,8 @@ start_backend() { # port dsn ai_port log
   echo "$pid"
 }
 
-DSN="file:$TMP/gate.db?cache=shared"
-DSN2="file:$TMP/gate-nokey.db?cache=shared"
+DSN="$TMP/gate.db"
+DSN2="$TMP/gate-nokey.db"
 seed_db "$DSN" "$TMP/seed.log"
 seed_db "$DSN2" "$TMP/seed-nokey.log"
 
