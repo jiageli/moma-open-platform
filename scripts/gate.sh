@@ -442,7 +442,7 @@ code="$(api POST /mcp/conversions/test '{"sourceFormat":"XML","targetFormat":"CS
 
 # 开发者不得操作平台 MCP 服务/模板/部署/凭据/路由策略（创建者隔离）
 code="$(api_call "$API" GET /mcp/services "" "$EVID/mcp-services-admin.json")"; expect "$code" "200" "MCP 服务清单" "$EVID/mcp-services-admin.json"
-MCP_SERVICE_ID="$(jget "$EVID/mcp-services-admin.json" data.items.0.id)" || fail "MCP 服务种子为空"
+MCP_SERVICE_ID="$(jget "$EVID/mcp-services-admin.json" data.0.id)" || fail "MCP 服务种子为空"
 code="$(api_call "$API" POST "/mcp/services/$MCP_SERVICE_ID/scale" '{"type":"horizontal","instances":60}' "$EVID/rbac-dev-scale.json" developer)"; expect "$code" "403" "应用开发者不得扩展平台 MCP 服务" "$EVID/rbac-dev-scale.json"
 code="$(api_call "$API" POST "/mcp/services/$MCP_SERVICE_ID/upgrade" '{"version":"v9.9.9","strategy":"全量","grayRatio":1}' "$EVID/rbac-dev-upgrade.json" developer)"; expect "$code" "403" "应用开发者不得升级平台 MCP 服务" "$EVID/rbac-dev-upgrade.json"
 code="$(api_call "$API" POST "/mcp/services/$MCP_SERVICE_ID/rollback" '{"version":"v0.0.1"}' "$EVID/rbac-dev-rollback.json" developer)"; expect "$code" "403" "应用开发者不得回滚平台 MCP 服务" "$EVID/rbac-dev-rollback.json"
