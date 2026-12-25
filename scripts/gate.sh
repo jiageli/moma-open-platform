@@ -484,7 +484,7 @@ code="$(api POST /api-keys '{"name":"门禁额度推理密钥-'$RUN'","appName":
 QUOTA_KEY_ID="$(jget "$QUOTA_KEY_FILE" data.id)"; QUOTA_SECRET="$(jget "$QUOTA_KEY_FILE" data.signingSecret)"
 code="$(api POST /api-auth/tokens "{\"keyId\":\"$QUOTA_KEY_ID\",\"signingSecret\":\"$QUOTA_SECRET\",\"ttlSec\":300}" "$EVID/infer-quota-token.json")"; expect "$code" "200" "生成小额推理令牌" "$EVID/infer-quota-token.json"
 QUOTA_AUTH="$(jget "$EVID/infer-quota-token.json" data.authorization)"
-code="$(api_auth "$API" POST /infer/chat '{"model":"moma-agri-72b","messages":[{"role":"user","content":"额度测试"}],"temperature":0.2,"maxTokens":32,"stream":false}' "$EVID/infer-quota.json" "$QUOTA_AUTH" platform_admin)"; expect "$code" "429" "统一推理密钥额度超限必须拒绝" "$EVID/infer-quota.json"
+code="$(api_auth "$API" POST /infer/chat '{"model":"moma-agri-72b","messages":[{"role":"user","content":"额度测试：这是一段明显超过一个 token 的请求内容，用于验证调用密钥 token 额度拦截。"}],"temperature":0.2,"maxTokens":32,"stream":false}' "$EVID/infer-quota.json" "$QUOTA_AUTH" platform_admin)"; expect "$code" "429" "统一推理密钥额度超限必须拒绝" "$EVID/infer-quota.json"
 code="$(api_auth "$API" POST /infer/chat '{"model":"moma-agri-72b","messages":[{"role":"user","content":"请用一句话说明水稻氮肥追施要点。"}],"temperature":0.2,"maxTokens":128,"stream":false,"routing":{"strategy":"均衡","provider_sort":"latency","fallback":["agri-crop-13b"]}}' "$EVID/infer-chat.json" "$INFER_AUTH" platform_admin)"; expect "$code" "200" "统一推理 chat" "$EVID/infer-chat.json"
 python3 scripts/gate_assert.py chat "$EVID/infer-chat.json"
 code="$(api POST /infer/batch-tasks '{"name":"超限批量","modelId":"agri-crop-13b","fileName":"too-many.jsonl","fileSize":1024,"fileLines":50001}' "$EVID/batch-too-many.json")"; expect_one_of "$code" "413 422" "批量条数超限拒绝" "$EVID/batch-too-many.json"
