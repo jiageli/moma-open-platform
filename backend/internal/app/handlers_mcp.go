@@ -109,9 +109,14 @@ func (s *Server) handleCreateMcpTool(c *gin.Context) {
 		s.conflict(c, "该 MCP 端点地址已登记")
 		return
 	}
-	owner := strings.TrimSpace(req.Owner)
-	if owner == "" {
-		owner = actorKey(c.GetString("role"))
+	role := c.GetString("role")
+	owner := actorKey(role)
+	if role == "platform_admin" || role == "ops" {
+		if requested := strings.TrimSpace(req.Owner); requested != "" {
+			owner = requested
+		}
+	} else if requested := strings.TrimSpace(req.Owner); requested != "" && requested != owner {
+		s.audit(c, "MCP 工具", "添加 MCP 工具", "非管理角色尝试指定工具归属为 "+requested+"，已强制收归创建者", "拒绝归属伪造", true)
 	}
 	now := time.Now().UTC()
 	status := "可用"

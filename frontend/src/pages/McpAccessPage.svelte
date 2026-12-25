@@ -14,6 +14,7 @@
   const TABS = ['工具接入管理', '协议化资源接入', '基础资源配置与管理', '协议角色与会话调用'];
   let activeTab = $state(Math.min(Math.max(initialTab, 0), TABS.length - 1));
   let canMcp = $derived(canOperateMcp($role));
+  let fixedOwner = $derived(isOps($role) ? '当前用户' : '应用开发者');
 
   // tools
   let tools = $state<any[]>([]);
@@ -46,7 +47,7 @@
 
   function openAdd() {
     if (!canMcp) return;
-    addForm = { name: '', url: '', authType: '请求头 Token', token: 'demo-placeholder-token', owner: '当前用户' };
+    addForm = { name: '', url: '', authType: '请求头 Token', token: 'demo-placeholder-token', owner: fixedOwner };
     addError = '';
     addOpen = true;
   }
@@ -59,7 +60,7 @@
     try {
       const res = await apiJson<any>('/mcp/tools', 'POST', {
         name: addForm.name.trim(), url: addForm.url.trim(), authType: addForm.authType,
-        token: addForm.authType === '无认证' ? '' : addForm.token, owner: addForm.owner || '当前用户',
+        token: addForm.authType === '无认证' ? '' : addForm.token, owner: isOps($role) ? (addForm.owner || '当前用户') : fixedOwner,
       });
       const t = res.data;
       if (t?.status === '不可用' || t?.lastError) toast(`工具已登记，握手失败：${t.lastError || '端点不可用'}（可稍后重试）`, 'warning');
@@ -312,7 +313,7 @@
     <div class="field"><label>已部署服务地址<span class="req">*</span></label><input class="input" data-testid="mcp-tool-url" aria-label="服务地址" placeholder="mcp://agri.pest-vision/sse" bind:value={addForm.url} disabled={addSaving} /></div>
     <div class="field"><label>认证方式</label><div class="select-wrap"><select class="select" aria-label="认证方式" bind:value={addForm.authType} disabled={addSaving}><option>请求头 Token</option><option>无认证</option></select></div></div>
     <div class="field"><label>请求头认证信息（仅本次提交，不展示明文）</label><input class="input" type="password" aria-label="认证信息" placeholder="请求头 Token 值" bind:value={addForm.token} disabled={addSaving || addForm.authType === '无认证'} /></div>
-    <div class="field"><label>归属</label><input class="input" aria-label="归属" bind:value={addForm.owner} disabled={addSaving} /></div>
+    <div class="field"><label>归属</label><input class="input" aria-label="归属" bind:value={addForm.owner} disabled={addSaving || !isOps($role)} /></div>
   </div>
   <div class="alert">添加后平台自动发起协议握手与能力发现；外部端点仅作演示登记，不发起真实外网调用。握手失败会展示原因并支持刷新重试。</div>
   {#if addError}<div class="alert err">{addError}</div>{/if}

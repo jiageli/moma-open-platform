@@ -455,6 +455,24 @@ code="$(api_call "$API" POST /mcp/credentials '{"agentName":"越权凭据","read
 code="$(api_call "$API" POST /mcp/templates '{"name":"开发者自定义模板","scenario":"种植监测","kind":"custom","description":"开发自定义"}' "$EVID/dev-template.json" developer)"; expect "$code" "201" "应用开发者创建自定义模板" "$EVID/dev-template.json"
 DEV_TPL_ID="$(jget "$EVID/dev-template.json" data.id)"
 code="$(api_call "$API" PATCH "/mcp/templates/$DEV_TPL_ID" '{"kind":"preset"}' "$EVID/rbac-dev-template-patch-kind.json" developer)"; expect "$code" "403" "应用开发者不得将自定义模板改为 preset" "$EVID/rbac-dev-template-patch-kind.json"
+DEV_TOOL_NAME="dev-tool-$RUN"
+code="$(api_call "$API" POST /mcp/tools "{\"name\":\"$DEV_TOOL_NAME\",\"url\":\"mcp://dev-$RUN.example/sse\",\"authType\":\"无认证\",\"owner\":\"当前用户\"}" "$EVID/rbac-dev-tool-create.json" developer)"; expect "$code" "201" "应用开发者创建 MCP 工具（后端强制归属）" "$EVID/rbac-dev-tool-create.json"
+python3 - "$EVID/rbac-dev-tool-create.json" <<'PY'
+import json,sys
+d=json.load(open(sys.argv[1]))["data"]
+assert d.get("owner") == "应用开发者", f"developer tool owner must be forced to creator, got {d.get('owner')!r}"
+print("[gate] 开发者 MCP 工具归属强制为创建者")
+PY
+DEV_TOOL_ID="$(jget "$EVID/rbac-dev-tool-create.json" data.id)"
+code="$(api_call "$API" GET "/mcp/tools?pageSize=100" "" "$EVID/rbac-dev-tool-list.json" developer)"; expect "$code" "200" "应用开发者 MCP 工具本人列表" "$EVID/rbac-dev-tool-list.json"
+python3 - "$EVID/rbac-dev-tool-list.json" "$DEV_TOOL_ID" <<'PY'
+import json,sys
+d=json.load(open(sys.argv[1]))["data"]; items=d.get("items") if isinstance(d,dict) else d
+assert any(t.get("id")==sys.argv[2] for t in (items or [])), "developer own tool missing from list"
+print("[gate] 开发者创建 MCP 工具后本人列表可见")
+PY
+code="$(api_call "$API" POST "/mcp/tools/$DEV_TOOL_ID/refresh" '{}' "$EVID/rbac-dev-tool-refresh.json" developer)"; expect "$code" "200" "应用开发者刷新本人 MCP 工具" "$EVID/rbac-dev-tool-refresh.json"
+code="$(api_call "$API" POST "/mcp/tools/$DEV_TOOL_ID/toggle" '{}' "$EVID/rbac-dev-tool-toggle.json" developer)"; expect "$code" "200" "应用开发者启停本人 MCP 工具" "$EVID/rbac-dev-tool-toggle.json"
 
 # ---- A2A 动线 ----
 code="$(api GET /a2a/agents "" "$EVID/a2a-agents.json")"; expect "$code" "200" "A2A 智能体清单" "$EVID/a2a-agents.json"
@@ -728,6 +746,13 @@ cat > "$EVID/gate-summary.json" <<JSON
   "noSecrets": true
 }
 JSON
+BROWSER_CHECKS="$(python3 - "$EVID/browser/browser-result.json" <<'PY'
+import json,sys
+try:
+ d=json.load(open(sys.argv[1])); print(len(d.get("checks") or []))
+except Exception: print(0)
+PY
+)"
 REPORT="$ROOT/test-report.md"
 {
   echo "# MoMA 测试门禁报告"
@@ -738,7 +763,7 @@ REPORT="$ROOT/test-report.md"
   echo "- 运行：$TS"
   echo "- 结论：PASS"
   echo "- 证据：$EVID、evidence/browser"
-  echo "- 覆盖：契约/种子、产品红线、Go vet/test/build、Svelte check/build、AI pytest、V1.8.4 静态、真实 AI 三类（在线试用/意图路由/模型探测）、无 Key 诚实降级、API 动线、RBAC/审批/密钥停用、重启持久化、密钥扫描、浏览器 1440/1920/390（含开发者角色 MCP/治理控件与统一推理动态令牌；当前完整证据 226+ 项，无 Chromium 沙箱校验当前代码证据）"
+  echo "- 覆盖：契约/种子、产品红线、Go vet/test/build、Svelte check/build、AI pytest、V1.8.4 静态、真实 AI 三类（在线试用/意图路由/模型探测）、无 Key 诚实降级、API 动线、RBAC/审批/密钥停用、开发者 MCP 工具归属/列表/刷新/启停、模板 preset 防绕过与 TTL 60 边界、重启持久化、密钥扫描、浏览器 1440/1920/390（当前代码真实浏览器证据 ${BROWSER_CHECKS} 项：开发者 MCP 工具归属/列表、服务控件与模板 preset 弹窗、治理页只读、统一推理动态令牌；无 Chromium 沙箱校验当前代码证据）"
   echo "- 说明：本报告由 scripts/gate.sh 在本次执行重新生成；密钥未打印/未落盘。"
 } > "$REPORT"
 log "PASS: 全部门禁通过；证据（不含密钥）: $EVID"

@@ -520,7 +520,7 @@ func (Org) TableName() string { return "orgs" }
 
 type Member struct {
 	ID          string         `gorm:"primaryKey" json:"id"`
-	Username    string         `gorm:"uniqueIndex" json:"username"`
+	Username    string         `gorm:"uniqueIndex;size:128" json:"username"`
 	DisplayName string         `json:"displayName"`
 	OrgID       string         `gorm:"index" json:"orgId"`
 	Role        string         `json:"role"`
@@ -546,8 +546,8 @@ func (Role) TableName() string { return "roles" }
 
 type RolePermission struct {
 	ID         uint   `gorm:"primaryKey" json:"-"`
-	RoleCode   string `gorm:"uniqueIndex:idx_role_cap" json:"roleCode"`
-	Capability string `gorm:"uniqueIndex:idx_role_cap" json:"capability"`
+	RoleCode   string `gorm:"uniqueIndex:idx_role_cap;size:64" json:"roleCode"`
+	Capability string `gorm:"uniqueIndex:idx_role_cap;size:128" json:"capability"`
 	Permission string `json:"permission"`
 	Sort       int    `json:"sort"`
 }

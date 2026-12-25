@@ -586,4 +586,16 @@ func TestSecurityIsolationAndTokenNonce(t *testing.T) {
 	requireStatus(t, code, 403, resp, "developer scale platform service")
 	code, resp = env.request("POST", "/moma/api/v1/mcp/templates", "developer", map[string]any{"name": "越权 preset", "scenario": "种植监测", "kind": "preset", "description": "x"})
 	requireStatus(t, code, 403, resp, "developer create preset")
+	// Developer-created MCP tool must be owned by the creator even if client sends another owner.
+	code, resp = env.request("POST", "/moma/api/v1/mcp/tools", "developer", map[string]any{"name": "开发者归属工具", "url": "mcp://dev.example/sse", "authType": "无认证", "owner": "当前用户"})
+	requireStatus(t, code, 201, resp, "developer create tool")
+	toolID, _ := dataOf(t, resp)["id"].(string)
+	if owner, _ := dataOf(t, resp)["owner"].(string); owner != "应用开发者" {
+		t.Fatalf("developer tool owner was not forced to creator: %q", owner)
+	}
+	code, resp = env.request("GET", "/moma/api/v1/mcp/tools?pageSize=100", "developer", nil)
+	requireStatus(t, code, 200, resp, "developer tool list")
+	if !strings.Contains(fmt.Sprint(resp), toolID) {
+		t.Fatalf("developer cannot see own tool after create: %v", resp)
+	}
 }

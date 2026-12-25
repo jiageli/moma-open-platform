@@ -196,23 +196,46 @@ async function main() {
     await page.waitForTimeout(300);
     const devScaleBtns = await page.getByRole('button', { name: /执行扩展|执行升级|版本回滚/ }).count();
     assert(devScaleBtns === 0, '浏览器开发者角色：隐藏 MCP 服务扩展/升级/回滚控件');
-    await clickText(page, '服务模板与定制', 8000);
+    const tplTab = page.locator('.tabs .tab').filter({ hasText: '服务模板与定制' }).first();
+    await tplTab.click();
     await page.waitForTimeout(300);
     const devTplBtn = page.getByRole('button', { name: /定制专属模板/ }).first();
-    if (await devTplBtn.count()) {
-      await devTplBtn.click();
-      await page.waitForTimeout(300);
-      const presetOpts = await page.locator('option[value="preset"]').count();
-      assert(presetOpts === 0, '浏览器开发者角色：模板弹窗不提供预设模板选项');
-      await page.keyboard.press('Escape').catch(() => {});
-    } else {
-      assert(true, '浏览器开发者角色：隐藏定制模板入口');
-    }
+    await devTplBtn.waitFor({ state: 'visible', timeout: 10000 });
+    await devTplBtn.click();
+    await page.waitForTimeout(400);
+    const tplModalVisible = await page.locator('.modal-panel').first().isVisible().catch(() => false);
+    assert(tplModalVisible, '浏览器开发者角色：模板弹窗实际打开');
+    const presetOpts = await page.locator('.modal-panel option[value="preset"]').count();
+    assert(presetOpts === 0, '浏览器开发者角色：模板弹窗不提供预设模板选项');
+    await page.keyboard.press('Escape').catch(() => {});
     await page.goto(base + 'mcp-govern', { waitUntil: 'networkidle', timeout: 30000 });
     await clickText(page, '路由 · 均衡 · 缓存', 8000);
     await page.waitForTimeout(300);
     const devSavePolicy = await page.getByRole('button', { name: /保存策略/ }).count();
     assert(devSavePolicy === 0, '浏览器开发者角色：隐藏 MCP 路由策略保存按钮');
+    // 开发者添加 MCP 工具：后端强制归属创建者，本人列表可见并可刷新
+    const devToolName = `dev-gate-tool-${Date.now()}`;
+    await page.goto(base + 'mcp-access', { waitUntil: 'networkidle', timeout: 30000 });
+    await page.locator('[data-testid="mcp-add-tool"]').first().click();
+    await fillIfExists(page, 'mcp-tool-name', devToolName);
+    await fillIfExists(page, 'mcp-tool-url', `mcp://dev-gate-${Date.now()}.example/sse`);
+    const devTool = await withResponse(page,
+      (r) => /\/mcp\/tools$/.test(new URL(r.url()).pathname) && r.request().method() === 'POST',
+      async () => { await page.locator('[data-testid="mcp-tool-submit"]').first().click(); },
+      30000);
+    assert([200, 201].includes(devTool.resp.status()) && devTool.json?.data?.owner === '应用开发者',
+      '浏览器开发者角色：创建 MCP 工具归属创建者');
+    await page.waitForTimeout(700);
+    const devToolListText = await page.locator('body').innerText();
+    assert(devToolListText.includes(devToolName), '浏览器开发者角色：创建 MCP 工具后本人列表可见');
+    const devRow = page.locator('tr').filter({ hasText: devToolName }).first();
+    const devRefresh = devRow.getByRole('button', { name: /刷新|重新发现/ }).first();
+    if (await devRefresh.count()) {
+      const refResp = await withResponse(page,
+        (r) => /\/mcp\/tools\/[^/]+\/refresh$/.test(new URL(r.url()).pathname) && r.request().method() === 'POST',
+        async () => { await devRefresh.click(); }, 20000);
+      assert(refResp.resp.status() === 200, '浏览器开发者角色：刷新本人 MCP 工具成功');
+    }
     await setRole(page, '平台管理员');
 
     // 首页 + 模型详情 + 在线试用（真实 AI）
