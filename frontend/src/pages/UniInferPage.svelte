@@ -1,6 +1,6 @@
 <script lang="ts">
   import { apiJson, listOf } from '../lib/api';
-  import { role, toast } from '../lib/stores';
+  import { role, toast, getSessionKey, setSessionKey } from '../lib/stores';
   import { canOperateInfer } from '../lib/permissions';
   import { errText, fmtDate, fmtNum } from '../lib/format';
   import Modal from '../components/Modal.svelte';
@@ -137,15 +137,37 @@
   let chatError = $state('');
   let chatRequestId = $state('');
   $effect(() => { if (models.length && !models.some((m) => m.id === chatModel)) chatModel = models[0].id; });
+  async function ensureInferAuthorization(): Promise<string> {
+    let sk = getSessionKey();
+    if (!sk || !sk.id || !sk.signingSecret) {
+      const keyRes = await apiJson<any>('/api-keys', 'POST', {
+        name: `实时推理调试-${Date.now()}`, appName: '实时推理调试',
+        scopeModels: ['全部公开模型'], scopeSuppliers: ['全部可信供应商'],
+        limitType: 'token', limitValue: 1000000, period: 'day',
+      });
+      const k = keyRes.data || {};
+      if (!k.id || !k.signingSecret) throw new Error('会话调用密钥创建失败');
+      sk = { id: k.id, apiKey: k.apiKey, signingSecret: k.signingSecret, name: k.name };
+      setSessionKey(sk);
+    }
+    const tok = await apiJson<any>('/api-auth/tokens', 'POST', {
+      keyId: sk.id, signingSecret: sk.signingSecret, ttlSec: 300,
+    });
+    const auth = tok.data?.authorization;
+    if (!auth) throw new Error('动态令牌生成失败');
+    return auth;
+  }
+
   async function sendChat() {
     if (!chatInput.trim()) { chatError = '请输入调试请求内容'; return; }
     chatLoading = true; chatError = ''; chatRequestId = ''; chatResult = null; chatReply = '';
     try {
+      const authorization = await ensureInferAuthorization();
       const res = await apiJson<any>('/infer/chat', 'POST', {
         model: chatModel, messages: [{ role: 'user', content: chatInput.trim() }],
         temperature: Number(chatTemp), maxTokens: Number(chatMax), stream: false,
         routing: { strategy: '均衡', provider_sort: 'latency', fallback: ['agri-crop-13b'] },
-      });
+      }, { headers: { Authorization: authorization } });
       const d = res.data || {};
       chatResult = d;
       chatReply = d.choices?.[0]?.message?.content || '';
@@ -179,7 +201,7 @@
     <div class="card">
       <div class="card-head"><div class="card-title" style="font-size:15px">统一推理请求 / 响应示例</div><span class="tag">不含真实密钥</span></div>
       <CodeBlock code={REQ_SAMPLE} title="统一推理示例" testid="uni-infer-code" />
-      <div class="hint">统一接口地址：/moma/api/v1/infer/chat；真实调用需动态令牌或平台内演示角色上下文；示例只展示结构，不含密钥。</div>
+      <div class="hint">统一接口地址：/moma/api/v1/infer/chat；实时调试会使用会话内调用密钥自动生成动态令牌（首次点击自动创建演示密钥，密钥只在内存中用于换取短期令牌）；示例只展示结构，不含密钥。</div>
     </div>
   </div>
 {:else if activeTab === 1}

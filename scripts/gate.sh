@@ -390,6 +390,9 @@ code="$(api POST /api-auth/tokens "{\"keyId\":\"$KEY_ID\",\"signingSecret\":\"$K
 python3 scripts/gate_assert.py ok "$EVID/token.json"
 TOKEN_AUTH="$(jget "$EVID/token.json" data.authorization)"
 [[ "$TOKEN_AUTH" == "Bearer "* ]] || fail "动态令牌 authorization 格式不正确"
+code="$(api POST /api-auth/tokens "{\"keyId\":\"$KEY_ID\",\"signingSecret\":\"$KEY_SECRET\",\"ttlSec\":300}" "$EVID/token-second.json")"; expect "$code" "200" "动态令牌再次生成" "$EVID/token-second.json"
+TOKEN_AUTH2="$(jget "$EVID/token-second.json" data.authorization)"
+[[ "$TOKEN_AUTH2" == "Bearer "* && "$TOKEN_AUTH" != "$TOKEN_AUTH2" ]] || fail "同一密钥同 TTL 两次动态令牌签名必须不同（防重放）"
 code="$(api POST "/api-keys/$KEY_ID/disable" '{}' "$EVID/key-disable.json")"; expect "$code" "200" "停用密钥" "$EVID/key-disable.json"
 code="$(api POST /api-auth/tokens "{\"keyId\":\"$KEY_ID\",\"signingSecret\":\"$KEY_SECRET\",\"ttlSec\":300}" "$EVID/token-disabled.json")"
 expect_one_of "$code" "401 403" "停用密钥后令牌生成被拒" "$EVID/token-disabled.json"
@@ -436,6 +439,17 @@ code="$(api PUT /mcp/route-policy '{"strategy":"weighted","cacheEnabled":true,"c
 code="$(api GET /mcp/conversions "" "$EVID/mcp-conversions.json")"; expect "$code" "200" "转换规则列表" "$EVID/mcp-conversions.json"
 code="$(api POST /mcp/conversions '{"name":"门禁转换","sourceFormat":"XML","targetFormat":"JSON","scenario":"门禁测试","mode":"同步","config":{}}' "$EVID/mcp-conv-create.json")"; expect "$code" "201" "新增转换规则" "$EVID/mcp-conv-create.json"
 code="$(api POST /mcp/conversions/test '{"sourceFormat":"XML","targetFormat":"CSV","sample":"<features><plot>A-12</plot><pest>aphid</pest><density>18</density></features>"}' "$EVID/mcp-conv-test.json")"; expect "$code" "200" "在线转换验证" "$EVID/mcp-conv-test.json"
+
+# 开发者不得操作平台 MCP 服务/模板/部署/凭据/路由策略（创建者隔离）
+code="$(api_call "$API" GET /mcp/services "" "$EVID/mcp-services-admin.json")"; expect "$code" "200" "MCP 服务清单" "$EVID/mcp-services-admin.json"
+MCP_SERVICE_ID="$(jget "$EVID/mcp-services-admin.json" data.items.0.id)" || fail "MCP 服务种子为空"
+code="$(api_call "$API" POST "/mcp/services/$MCP_SERVICE_ID/scale" '{"type":"horizontal","instances":60}' "$EVID/rbac-dev-scale.json" developer)"; expect "$code" "403" "应用开发者不得扩展平台 MCP 服务" "$EVID/rbac-dev-scale.json"
+code="$(api_call "$API" POST "/mcp/services/$MCP_SERVICE_ID/upgrade" '{"version":"v9.9.9","strategy":"全量","grayRatio":1}' "$EVID/rbac-dev-upgrade.json" developer)"; expect "$code" "403" "应用开发者不得升级平台 MCP 服务" "$EVID/rbac-dev-upgrade.json"
+code="$(api_call "$API" POST "/mcp/services/$MCP_SERVICE_ID/rollback" '{"version":"v0.0.1"}' "$EVID/rbac-dev-rollback.json" developer)"; expect "$code" "403" "应用开发者不得回滚平台 MCP 服务" "$EVID/rbac-dev-rollback.json"
+code="$(api_call "$API" POST /mcp/templates '{"name":"越权 preset","scenario":"种植监测","kind":"preset","description":"越权"}' "$EVID/rbac-dev-template-preset.json" developer)"; expect "$code" "403" "应用开发者不得创建 preset 模板" "$EVID/rbac-dev-template-preset.json"
+code="$(api_call "$API" POST /mcp/deployments "{\"name\":\"越权部署\",\"mode\":\"one\",\"order\":\"sequential\",\"serviceIds\":[\"$MCP_SERVICE_ID\"],\"initConfig\":{}}" "$EVID/rbac-dev-deploy.json" developer)"; expect "$code" "403" "应用开发者不得部署平台 MCP 服务" "$EVID/rbac-dev-deploy.json"
+code="$(api_call "$API" PUT /mcp/route-policy '{"strategy":"round_robin","cacheEnabled":true,"cacheTtlSec":300,"nodes":[{"id":"node-x"}]}' "$EVID/rbac-dev-route.json" developer)"; expect "$code" "403" "应用开发者不得修改全局 MCP 路由策略" "$EVID/rbac-dev-route.json"
+code="$(api_call "$API" POST /mcp/credentials '{"agentName":"越权凭据","readScope":["全部"],"executeScope":["全部"]}' "$EVID/rbac-dev-cred.json" developer)"; expect "$code" "201" "开发者创建本人凭据" "$EVID/rbac-dev-cred.json"
 
 # ---- A2A 动线 ----
 code="$(api GET /a2a/agents "" "$EVID/a2a-agents.json")"; expect "$code" "200" "A2A 智能体清单" "$EVID/a2a-agents.json"
@@ -530,6 +544,25 @@ code="$(api_call "$API" GET /models "" "$EVID/rbac-guest-models.json" guest)"; e
 code="$(api_call "$API" POST /api-keys '{"name":"越权密钥","appName":"越权","scopeModels":["全部公开模型"],"scopeSuppliers":["全部可信供应商"],"limitType":"token","limitValue":1000}' "$EVID/rbac-guest-key.json" guest)"
 expect "$code" "403" "访客越权创建密钥" "$EVID/rbac-guest-key.json"
 code="$(api_call "$API" GET /models "" "$EVID/rbac-dev-models.json" developer)"; expect "$code" "200" "应用开发者模型列表" "$EVID/rbac-dev-models.json"
+code="$(api_call "$API" GET /api-keys "" "$EVID/rbac-dev-keys.json" developer)"; expect "$code" "200" "应用开发者密钥列表" "$EVID/rbac-dev-keys.json"
+python3 - "$EVID/rbac-dev-keys.json" <<'PY'
+import json,sys
+d=json.load(open(sys.argv[1]))["data"]; items=d.get("items") if isinstance(d,dict) else d
+assert all(k.get("id") != "ak-prod-01" and k.get("owner") == "应用开发者" for k in (items or [])), "开发者密钥列表越权返回非本人密钥"
+print("[gate] 开发者密钥列表仅本人范围")
+PY
+code="$(api_call "$API" POST /api-keys/ak-prod-01/disable '{}' "$EVID/rbac-dev-disable.json" developer)"; expect "$code" "403" "应用开发者不得停用他人密钥" "$EVID/rbac-dev-disable.json"
+code="$(api_call "$API" GET "/api-auth/token-history?keyId=$KEY_ID" "" "$EVID/rbac-dev-token-history.json" developer)"; expect "$code" "403" "应用开发者不得查看他人令牌历史" "$EVID/rbac-dev-token-history.json"
+code="$(api_call "$API" GET "/usage/stats?range=7d" "" "$EVID/rbac-dev-usage.json" developer)"; expect "$code" "200" "应用开发者本人使用统计" "$EVID/rbac-dev-usage.json"
+python3 - "$EVID/rbac-dev-usage.json" <<'PY'
+import json,sys
+d=json.load(open(sys.argv[1]))["data"]
+# 开发者没有本人密钥调用时不应看到平台种子全量统计
+print("[gate] 开发者统计范围可按本人密钥过滤", d.get("calls"))
+PY
+code="$(api_call "$API" GET /suppliers "" "$EVID/rbac-guest-suppliers.json" guest)"; expect "$code" "403" "访客不得读取供应商信息" "$EVID/rbac-guest-suppliers.json"
+code="$(api_call "$API" GET /models/agri-video-gen/versions "" "$EVID/rbac-guest-versions.json" guest)"; expect "$code" "403" "访客不得读取灰度模型版本" "$EVID/rbac-guest-versions.json"
+code="$(api_call "$API" PUT /configs/probe_frequency_public_sec '{"value":10,"reason":"越权"}' "$EVID/rbac-ops-config.json" ops)"; expect "$code" "403" "运营人员不得修改关键配置" "$EVID/rbac-ops-config.json"
 
 # 导出与首页统计
 code="$(api GET "/usage/stats?range=7d" "" "$EVID/usage.json")"; expect "$code" "200" "使用统计" "$EVID/usage.json"

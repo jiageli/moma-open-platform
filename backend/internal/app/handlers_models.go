@@ -1890,6 +1890,28 @@ func (s *Server) handleToggleIntent(c *gin.Context) {
 
 // ---------- Usage ----------
 
+func (s *Server) developerAPIKeyIDs() []string {
+	var keys []ApiKey
+	_ = s.db.Where("owner_user = ?", actorDisplay("developer")).Find(&keys).Error
+	ids := make([]string, 0, len(keys))
+	for _, k := range keys {
+		ids = append(ids, k.ID)
+	}
+	return ids
+}
+
+func (s *Server) developerAPIKeyPrefixes() []string {
+	var keys []ApiKey
+	_ = s.db.Where("owner_user = ?", actorDisplay("developer")).Find(&keys).Error
+	prefixes := make([]string, 0, len(keys))
+	for _, k := range keys {
+		if k.KeyPrefix != "" {
+			prefixes = append(prefixes, k.KeyPrefix)
+		}
+	}
+	return prefixes
+}
+
 func (s *Server) handleUsageStats(c *gin.Context) {
 	rangeKey := c.DefaultQuery("range", "7d")
 	days, ok := rangeDays(rangeKey)
@@ -1898,6 +1920,40 @@ func (s *Server) handleUsageStats(c *gin.Context) {
 		return
 	}
 	start := time.Now().UTC().AddDate(0, 0, -(days - 1))
+	if c.GetString("role") == "developer" {
+		prefixes := s.developerAPIKeyPrefixes()
+		var logs []CallLog
+		if len(prefixes) > 0 {
+			_ = s.db.Where("key_id IN ? AND occurred_at >= ?", prefixes, start).Order("occurred_at desc").Find(&logs).Error
+		}
+		var calls, tokens int64
+		var credits float64
+		modelCalls := map[string]int64{}
+		dayTokens := map[string]int64{}
+		recent := make([]gin.H, 0, len(logs))
+		for _, l := range logs {
+			calls++
+			tokens += l.TotalTokens
+			credits += l.Credits
+			modelCalls[l.ModelID]++
+			day := l.OccurredAt.UTC().Format("2006-01-02")
+			dayTokens[day] += l.TotalTokens
+			if len(recent) < 10 {
+				recent = append(recent, gin.H{"time": l.OccurredAt.UTC().Format("2006-01-02 15:04:05"), "key": l.KeyID, "model": l.ModelID, "ttftMs": l.TTFTMs, "tps": l.TPS, "tokens": l.TotalTokens, "credits": round2(l.Credits), "status": l.Status})
+			}
+		}
+		modelShare := make([]gin.H, 0, len(modelCalls))
+		for model, n := range modelCalls {
+			modelShare = append(modelShare, gin.H{"model": model, "calls": n})
+		}
+		trend := make([]gin.H, 0, len(dayTokens))
+		for day, n := range dayTokens {
+			trend = append(trend, gin.H{"day": day, "tokens": n})
+		}
+		sort.Slice(trend, func(i, j int) bool { return fmt.Sprint(trend[i]["day"]) < fmt.Sprint(trend[j]["day"]) })
+		s.ok(c, gin.H{"range": rangeKey, "balance": 0.0, "calls": calls, "inputTokens": tokens, "outputTokens": 0, "images": 0, "videos": 0, "trend": trend, "modelShare": modelShare, "supplierRanking": []gin.H{}, "recentLogs": recent, "demoData": true})
+		return
+	}
 	var stats []UsageStat
 	_ = s.db.Where("day >= ?", start.Format("2006-01-02")).Order("day asc").Find(&stats).Error
 	if len(stats) == 0 {
@@ -2015,9 +2071,16 @@ func (s *Server) handleUsageExport(c *gin.Context) {
 	}
 	start := time.Now().UTC().AddDate(0, 0, -(days - 1))
 	var logs []CallLog
-	_ = s.db.Where("occurred_at >= ?", start).Order("occurred_at desc").Limit(5000).Find(&logs).Error
-	if len(logs) == 0 {
-		_ = s.db.Order("occurred_at desc").Limit(500).Find(&logs).Error
+	if c.GetString("role") == "developer" {
+		prefixes := s.developerAPIKeyPrefixes()
+		if len(prefixes) > 0 {
+			_ = s.db.Where("occurred_at >= ? AND key_id IN ?", start, prefixes).Order("occurred_at desc").Limit(5000).Find(&logs).Error
+		}
+	} else {
+		_ = s.db.Where("occurred_at >= ?", start).Order("occurred_at desc").Limit(5000).Find(&logs).Error
+		if len(logs) == 0 {
+			_ = s.db.Order("occurred_at desc").Limit(500).Find(&logs).Error
+		}
 	}
 	buf := &bytes.Buffer{}
 	buf.WriteString("\xef\xbb\xbf")

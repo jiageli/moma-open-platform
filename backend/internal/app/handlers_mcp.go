@@ -464,6 +464,11 @@ func (s *Server) handleCreateMcpTemplate(c *gin.Context) {
 	if req.Kind != "preset" && req.Kind != "custom" {
 		errs = append(errs, FieldError{Field: "kind", Message: "模板类型须为 preset/custom"})
 	}
+	if c.GetString("role") == "developer" && req.Kind == "preset" {
+		s.audit(c, "MCP 模板", "新增服务模板", "应用开发者尝试创建 preset 模板被拒绝", "拒绝", true)
+		s.fail(c, 403, "FORBIDDEN", "应用开发者仅可创建私有自定义模板，preset 模板由平台/运营发布", "已记录安全审计")
+		return
+	}
 	if len(errs) > 0 {
 		s.bad(c, "模板参数校验失败", errs...)
 		return
@@ -546,9 +551,9 @@ func (s *Server) handlePatchMcpTemplate(c *gin.Context) {
 		return
 	}
 	role := c.GetString("role")
-	if tpl.Kind == "custom" && role != "platform_admin" && role != "ops" && tpl.OwnerUser != actorKey(role) {
-		s.audit(c, "MCP 模板", "更新服务模板", "非创建者操作自定义模板被拒绝", "拒绝", true)
-		s.fail(c, http.StatusForbidden, "FORBIDDEN", "仅模板创建者可修改自定义模板", "")
+	if role != "platform_admin" && role != "ops" && tpl.OwnerUser != actorKey(role) {
+		s.audit(c, "MCP 模板", "更新服务模板", "非创建者操作模板被拒绝", "拒绝", true)
+		s.fail(c, http.StatusForbidden, "FORBIDDEN", "仅模板创建者可修改模板", "")
 		return
 	}
 	var req mcpTemplatePatchReq
@@ -631,6 +636,12 @@ func (s *Server) handleRollbackMcpTemplate(c *gin.Context) {
 		s.notFound(c, "服务模板不存在")
 		return
 	}
+	role := c.GetString("role")
+	if role != "platform_admin" && role != "ops" && tpl.OwnerUser != actorKey(role) {
+		s.audit(c, "MCP 模板", "回滚服务模板", "非创建者回滚模板被拒绝", "拒绝", true)
+		s.fail(c, http.StatusForbidden, "FORBIDDEN", "仅模板创建者可回滚模板", "已记录安全审计")
+		return
+	}
 	var hist McpTemplateVersion
 	if err := s.db.Where("template_id = ?", tpl.ID).Order("created_at desc").First(&hist).Error; err != nil {
 		s.conflict(c, "无历史版本可回退")
@@ -687,6 +698,9 @@ func (s *Server) handleScaleMcpService(c *gin.Context) {
 	var sv McpServer
 	if err := s.db.Where("id = ?", c.Param("id")).First(&sv).Error; err != nil {
 		s.notFound(c, "MCP 服务不存在")
+		return
+	}
+	if !s.mcpOwnerGuard(c, sv.OwnerUser, "扩展服务") {
 		return
 	}
 	var req mcpScaleReq
@@ -755,6 +769,9 @@ func (s *Server) handleUpgradeMcpService(c *gin.Context) {
 		s.notFound(c, "MCP 服务不存在")
 		return
 	}
+	if !s.mcpOwnerGuard(c, sv.OwnerUser, "升级服务") {
+		return
+	}
 	var req mcpUpgradeReq
 	if !decodeRequired(c, &req) {
 		bindFail(c)
@@ -804,6 +821,9 @@ func (s *Server) handleRollbackMcpService(c *gin.Context) {
 	var sv McpServer
 	if err := s.db.Where("id = ?", c.Param("id")).First(&sv).Error; err != nil {
 		s.notFound(c, "MCP 服务不存在")
+		return
+	}
+	if !s.mcpOwnerGuard(c, sv.OwnerUser, "回滚服务") {
 		return
 	}
 	var req mcpRollbackReq
@@ -936,6 +956,24 @@ func (s *Server) handleCreateMcpDeployment(c *gin.Context) {
 	if len(errs) > 0 {
 		s.bad(c, "部署资源校验失败，禁止启动部署", errs...)
 		return
+	}
+	if c.GetString("role") == "developer" {
+		for _, sid := range validServiceIDs {
+			var sv McpServer
+			if err := s.db.Where("id = ?", sid).First(&sv).Error; err != nil || sv.OwnerUser != actorDisplay("developer") {
+				s.audit(c, "MCP 服务部署", "创建部署任务", "应用开发者尝试部署非本人创建的 MCP 服务被拒绝", "拒绝", true)
+				s.fail(c, 403, "FORBIDDEN", "应用开发者仅可部署本人创建的 MCP 服务", "已记录安全审计")
+				return
+			}
+		}
+		if templateID != "" {
+			var tpl McpTemplate
+			if err := s.db.Where("id = ?", templateID).First(&tpl).Error; err == nil && tpl.Kind != "preset" && tpl.OwnerUser != actorKey("developer") {
+				s.audit(c, "MCP 服务部署", "创建部署任务", "应用开发者尝试使用非本人模板部署被拒绝", "拒绝", true)
+				s.fail(c, 403, "FORBIDDEN", "应用开发者仅可使用平台 preset 模板或本人创建的模板", "已记录安全审计")
+				return
+			}
+		}
 	}
 	now := time.Now().UTC()
 	serviceID := ""

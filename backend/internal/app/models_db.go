@@ -287,6 +287,7 @@ func (McpTemplateVersion) TableName() string { return "mcp_template_versions" }
 type McpServer struct {
 	ID          string         `gorm:"primaryKey" json:"id"`
 	TemplateID  string         `json:"templateId"`
+	OwnerUser   string         `gorm:"index" json:"owner"`
 	Name        string         `json:"name"`
 	Version     string         `json:"version"`
 	PrevVersion string         `json:"prevVersion"`

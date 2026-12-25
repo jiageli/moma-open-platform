@@ -25,10 +25,11 @@ func validateBearerToken(c *gin.Context, s *Server) (*ApiKey, int, string, strin
 	}
 	token := strings.TrimSpace(parts[1])
 	segs := strings.Split(token, ":")
-	if len(segs) != 3 {
+	if len(segs) != 4 {
 		return nil, http.StatusUnauthorized, "UNAUTHENTICATED", "动态令牌格式无效"
 	}
 	keyID := segs[0]
+	nonce := segs[2]
 	exp, err := strconv.ParseInt(segs[1], 10, 64)
 	if err != nil {
 		return nil, http.StatusUnauthorized, "UNAUTHENTICATED", "动态令牌过期时间无效"
@@ -50,8 +51,8 @@ func validateBearerToken(c *gin.Context, s *Server) (*ApiKey, int, string, strin
 	if secret == "" {
 		return nil, http.StatusUnauthorized, "UNAUTHENTICATED", "调用密钥未配置签名密钥"
 	}
-	expected := hmacHex(secret, keyID+"|"+segs[1])
-	if subtle.ConstantTimeCompare([]byte(expected), []byte(segs[2])) != 1 {
+	expected := hmacHex(secret, keyID+"|"+segs[1]+"|"+nonce)
+	if subtle.ConstantTimeCompare([]byte(expected), []byte(segs[3])) != 1 {
 		return nil, http.StatusUnauthorized, "UNAUTHENTICATED", "动态令牌签名无效"
 	}
 	return &key, 0, "", ""
@@ -632,7 +633,9 @@ func (s *Server) handleCreateToken(c *gin.Context) {
 		return
 	}
 	expEpoch := expires.Unix()
-	authorization := "Bearer " + key.ID + ":" + strconv.FormatInt(expEpoch, 10) + ":" + hmacHex(req.SigningSecret, key.ID+"|"+strconv.FormatInt(expEpoch, 10))
+	nonce := randomHex(12)
+	signature := hmacHex(req.SigningSecret, key.ID+"|"+strconv.FormatInt(expEpoch, 10)+"|"+nonce)
+	authorization := "Bearer " + key.ID + ":" + strconv.FormatInt(expEpoch, 10) + ":" + nonce + ":" + signature
 	recordHistory("成功", "")
 	s.audit(c, "API 鉴权", "生成动态令牌", fmt.Sprintf("为密钥 %s 生成动态令牌，有效期 %d 秒", key.ID, ttl), "通过", false)
 	s.ok(c, gin.H{
@@ -647,6 +650,29 @@ func (s *Server) handleCreateToken(c *gin.Context) {
 func (s *Server) handleTokenHistory(c *gin.Context) {
 	page, pageSize, offset := pageParams(c)
 	q := s.db.Model(&KeyTokenHistory{})
+	role := c.GetString("role")
+	if role == "developer" {
+		allowed := s.developerAPIKeyIDs()
+		if keyID := strings.TrimSpace(c.Query("keyId")); keyID != "" {
+			found := false
+			for _, id := range allowed {
+				if id == keyID {
+					found = true
+					break
+				}
+			}
+			if !found {
+				s.audit(c, "API 鉴权", "查看令牌历史", "应用开发者越权查看非本人密钥令牌历史被拒绝", "拒绝", true)
+				s.fail(c, 403, "FORBIDDEN", "应用开发者仅可查看本人应用密钥的令牌历史", "已记录安全审计")
+				return
+			}
+		}
+		if len(allowed) == 0 {
+			s.ok(c, paginated([]gin.H{}, 0, page, pageSize))
+			return
+		}
+		q = q.Where("key_id IN ?", allowed)
+	}
 	if keyID := strings.TrimSpace(c.Query("keyId")); keyID != "" {
 		q = q.Where("key_id = ?", keyID)
 	}

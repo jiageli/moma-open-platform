@@ -257,6 +257,24 @@ async function main() {
     await page.screenshot({ path: path.join(evidenceDir, 'ai-probe.png'), fullPage: false });
     results.screenshots.push('evidence/browser/ai-probe.png');
 
+    // 统一推理实时调试（动态令牌必须真实携带；首次点击自动创建演示密钥）
+    await page.goto(base + 'uni-infer', { waitUntil: 'networkidle', timeout: 30000 });
+    await clickText(page, '实时推理', 8000);
+    const inferInput = page.locator('[data-testid="infer-chat-input"]').first();
+    await inferInput.waitFor({ state: 'visible', timeout: 15000 });
+    await inferInput.fill('请用一句话说明水稻氮肥追施要点。');
+    const inferChat = await withResponse(page,
+      (r) => /\/infer\/chat$/.test(new URL(r.url()).pathname) && r.request().method() === 'POST',
+      async () => { await page.locator('[data-testid="infer-chat-send"]').first().click(); },
+      90000);
+    assert(inferChat.resp.status() === 200 && inferChat.json?.data?.status === 'ok' && inferChat.json?.data?.degraded === false,
+      '浏览器统一推理实时调试携带动态令牌真实调用成功');
+    const inferReply = page.locator('[data-testid="infer-chat-reply"]').first();
+    await inferReply.waitFor({ state: 'visible', timeout: 30000 });
+    assert((await inferReply.innerText()).trim().length > 8, '浏览器统一推理实时调试展示真实模型回复');
+    await page.screenshot({ path: path.join(evidenceDir, 'infer-chat.png'), fullPage: false });
+    results.screenshots.push('evidence/browser/infer-chat.png');
+
     // 注册模型（真实表单落库）
     await page.goto(base + 'ecology', { waitUntil: 'networkidle', timeout: 30000 });
     await clickText(page, '模型资源池建设', 8000);
