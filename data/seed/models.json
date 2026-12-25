@@ -1,0 +1,186 @@
+[
+  {
+    "id": "moma-agri-72b",
+    "name": "农业大模型 72B",
+    "vendor": "中国移动",
+    "modality": "文本",
+    "type": "语言模型",
+    "ctx": "128K",
+    "ttft": 186,
+    "tps": 68,
+    "uptime": 99.98,
+    "score": 94,
+    "price": "¥0.008/千Token",
+    "status": "公开上线",
+    "tags": [
+      "农业问答",
+      "农技咨询",
+      "推理"
+    ],
+    "zdr": true,
+    "desc": "基于大规模行业语料与农业种植知识增强训练，具备农技问答、方案生成、信息提取能力。"
+  },
+  {
+    "id": "moma-agri-vl",
+    "name": "多模态病虫害识别",
+    "vendor": "中国移动",
+    "modality": "文+图",
+    "type": "多模态理解",
+    "ctx": "32K",
+    "ttft": 242,
+    "tps": 52,
+    "uptime": 99.95,
+    "score": 92,
+    "price": "¥0.012/千Token",
+    "status": "公开上线",
+    "tags": [
+      "病虫害诊断",
+      "作物识别",
+      "图像理解"
+    ],
+    "zdr": true,
+    "desc": "支持作物叶片图像与文本联合输入，输出病虫害类别、危害等级与防治建议。"
+  },
+  {
+    "id": "agri-crop-13b",
+    "name": "作物长势分析 13B",
+    "vendor": "农科智算",
+    "modality": "文本",
+    "type": "语言模型",
+    "ctx": "64K",
+    "ttft": 142,
+    "tps": 96,
+    "uptime": 99.92,
+    "score": 89,
+    "price": "¥0.004/千Token",
+    "status": "公开上线",
+    "tags": [
+      "长势预测",
+      "产量估算",
+      "低成本"
+    ],
+    "zdr": true,
+    "desc": "面向 acreage 与生育期分析的轻量模型，成本优势明显，适合批量推理。"
+  },
+  {
+    "id": "agri-diffusion-img",
+    "name": "农田病害图谱生成",
+    "vendor": "生态伙伴A",
+    "modality": "文生图",
+    "type": "图片生成",
+    "ctx": "-",
+    "ttft": 410,
+    "tps": 18,
+    "uptime": 99.8,
+    "score": 86,
+    "price": "¥0.06/张",
+    "status": "公开上线",
+    "tags": [
+      "文生图",
+      "图生图",
+      "培训素材"
+    ],
+    "zdr": false,
+    "desc": "生成作物病害图谱与农田示意图片，用于农技培训与科普素材制作。"
+  },
+  {
+    "id": "agri-video-gen",
+    "name": "农事作业视频生成",
+    "vendor": "生态伙伴B",
+    "modality": "文/图生视频",
+    "type": "视频生成",
+    "ctx": "-",
+    "ttft": 920,
+    "tps": 9,
+    "uptime": 99.6,
+    "score": 83,
+    "price": "¥0.35/条",
+    "status": "灰度",
+    "tags": [
+      "文生视频",
+      "图生视频"
+    ],
+    "zdr": false,
+    "desc": "输出农业培训、作业演示短视频素材，当前处于灰度验证阶段。"
+  },
+  {
+    "id": "moma-asr",
+    "name": "农技语音识别",
+    "vendor": "中国移动",
+    "modality": "音频→文本",
+    "type": "语音识别",
+    "ctx": "-",
+    "ttft": 95,
+    "tps": 120,
+    "uptime": 99.99,
+    "score": 91,
+    "price": "¥0.002/字符",
+    "status": "公开上线",
+    "tags": [
+      "语音转写",
+      "方言适配"
+    ],
+    "zdr": true,
+    "desc": "支持农户语音咨询转写，适配田间噪声与部分地方口音。"
+  },
+  {
+    "id": "moma-tts",
+    "name": "农技语音合成",
+    "vendor": "中国移动",
+    "modality": "文本→音频",
+    "type": "语音生成",
+    "ctx": "-",
+    "ttft": 110,
+    "tps": 110,
+    "uptime": 99.97,
+    "score": 88,
+    "price": "¥0.005/秒",
+    "status": "公开上线",
+    "tags": [
+      "语音播报",
+      "有声咨询"
+    ],
+    "zdr": true,
+    "desc": "将农技建议合成为自然语音，面向农户语音交互场景。"
+  },
+  {
+    "id": "bge-agri-embed",
+    "name": "农业知识嵌入模型",
+    "vendor": "开源生态",
+    "modality": "文本→向量",
+    "type": "嵌入式表示",
+    "ctx": "8K",
+    "ttft": 28,
+    "tps": 420,
+    "uptime": 99.99,
+    "score": 90,
+    "price": "¥0.0005/千Token",
+    "status": "公开上线",
+    "tags": [
+      "向量化",
+      "语义检索"
+    ],
+    "zdr": true,
+    "desc": "面向农业知识库文档向量化与语义检索。"
+  },
+  {
+    "id": "bge-agri-rerank",
+    "name": "农业检索重排序",
+    "vendor": "开源生态",
+    "modality": "文+文",
+    "type": "重排序",
+    "ctx": "8K",
+    "ttft": 35,
+    "tps": 380,
+    "uptime": 99.98,
+    "score": 89,
+    "price": "¥0.001/千Token",
+    "status": "即将下线",
+    "tags": [
+      "Rerank",
+      "检索优化"
+    ],
+    "zdr": true,
+    "desc": "对知识库召回段落进行重排序，提升农技知识问答准确度。"
+  }
+]

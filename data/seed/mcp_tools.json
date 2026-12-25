@@ -1,0 +1,50 @@
+[
+  {
+    "name": "土壤墒情查询工具",
+    "url": "mcp://agri.soil/sse",
+    "auth": "请求头 Token",
+    "skills": [
+      "get_soil_moisture",
+      "list_plots"
+    ],
+    "status": "可用",
+    "owner": "当前用户",
+    "calls": "12,480"
+  },
+  {
+    "name": "气象预报工具",
+    "url": "mcp://agri.weather/sse",
+    "auth": "请求头 Token",
+    "skills": [
+      "forecast_3d",
+      "alert_rainstorm"
+    ],
+    "status": "可用",
+    "owner": "当前用户",
+    "calls": "8,920"
+  },
+  {
+    "name": "农技知识检索工具",
+    "url": "mcp://agri.kb/sse",
+    "auth": "请求头 Token",
+    "skills": [
+      "search_knowledge",
+      "get_regulation"
+    ],
+    "status": "可用",
+    "owner": "当前用户",
+    "calls": "21,340"
+  },
+  {
+    "name": "灌溉阀门控制工具",
+    "url": "mcp://agri.irrigation/sse",
+    "auth": "请求头 Token",
+    "skills": [
+      "open_valve",
+      "close_valve"
+    ],
+    "status": "不可用",
+    "owner": "当前用户",
+    "calls": "0"
+  }
+]

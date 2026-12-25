@@ -1,0 +1,9 @@
+{
+  "key": "MOMA",
+  "dataBaseline": "演示数据 · 2026-12",
+  "demoData": true,
+  "source": "docs/prototypes/MoMA开放平台_原型.html",
+  "description": "MoMA 开放平台演示种子：模型、供应商、调用密钥、意图规则、MCP 工具、A2A 智能体与任务、角色权限。所有模型指标、调用与日志数值均为演示数据；模型在线试用/意图路由/模型探测通过真实 DeepSeek-V4.1-Flash 调用。",
+  "boundaries": ["演示数据", "真实模型推理", "需人工复核"],
+  "files": ["models.json", "suppliers.json", "api_keys.json", "intents.json", "mcp_tools.json", "a2a_agents.json", "a2a_tasks.json", "roles.json"]
+}

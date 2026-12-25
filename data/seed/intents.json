@@ -1,0 +1,34 @@
+[
+  {
+    "code": "agri_qa",
+    "name": "农业知识问答",
+    "desc": "农作物种植技术、政策法规、施肥用药咨询",
+    "target": "模型 · 农业大模型",
+    "backup": "模型 · 作物长势分析13B",
+    "on": true
+  },
+  {
+    "code": "pest_vision",
+    "name": "病虫害图像诊断",
+    "desc": "输入作物叶片图片，识别病虫害类型与等级",
+    "target": "智能体 · 植保决策智能体",
+    "backup": "模型 · 多模态病虫害识别",
+    "on": true
+  },
+  {
+    "code": "data_calc",
+    "name": "结构化数据分析",
+    "desc": "土壤墒情、气象时序数据统计与预测",
+    "target": "工具 · 数据分析MCP工具",
+    "backup": "模型 · 作物长势分析13B",
+    "on": true
+  },
+  {
+    "code": "content_gen",
+    "name": "农技素材生成",
+    "desc": "生成培训图文、作业演示视频",
+    "target": "模型 · 农田病害图谱生成",
+    "backup": "模型 · 农业大模型",
+    "on": false
+  }
+]

@@ -1,0 +1,39 @@
+{
+  "平台管理员": {
+    "level": 4,
+    "menus": null,
+    "desc": "平台级配置、账号风控封禁、并发等级调整、大额充值审核"
+  },
+  "运营人员": {
+    "level": 3,
+    "menus": null,
+    "desc": "资源运营、供应商纳管、质量处置、全局路由权重与黑名单"
+  },
+  "应用开发者": {
+    "level": 2,
+    "menus": [
+      "home",
+      "eng",
+      "ecology",
+      "mcp-access",
+      "mcp-service",
+      "mcp-govern",
+      "a2a",
+      "sense",
+      "infer",
+      "uni-infer",
+      "api-auth",
+      "multi-model"
+    ],
+    "desc": "调用模型服务、管理自身应用与密钥、查看使用统计"
+  },
+  "访客": {
+    "level": 1,
+    "menus": [
+      "home",
+      "eng",
+      "ecology"
+    ],
+    "desc": "仅浏览公开的模型服务信息"
+  }
+}

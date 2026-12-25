@@ -1,0 +1,32 @@
+[
+  {
+    "id": "ak-prod-01",
+    "name": "农田监测生产密钥",
+    "scope": "全部公开模型",
+    "limit": "100万 Token/日",
+    "status": "启用",
+    "created": "2026-11-12",
+    "last": "2分钟前",
+    "owner": "种植监测应用"
+  },
+  {
+    "id": "ak-test-02",
+    "name": "病虫害诊断灰度密钥",
+    "scope": "灰度模型 + 多模态VL",
+    "limit": "10万 Token/日",
+    "status": "启用",
+    "created": "2026-12-02",
+    "last": "18分钟前",
+    "owner": "植保决策智能体"
+  },
+  {
+    "id": "ak-batch-03",
+    "name": "历史数据批量推理",
+    "scope": "作物长势分析 13B",
+    "limit": "500万 Token/日",
+    "status": "停用",
+    "created": "2026-10-08",
+    "last": "2026-11-30",
+    "owner": "科研分析组"
+  }
+]

@@ -1,0 +1,133 @@
+# 能源（PC端）设计系统 V1.8 -> LoopForge 可执行规约
+version: energy-pc-design-system-v1.8
+source: 能源设计系统离线站
+precedence:
+  - design_system: app_shell, tokens, components, states, feedback, accessibility, productization
+  - prototype: business_information_architecture, domain_terms, fields, algorithms, charts, report_layout
+conflicts:
+  app_chrome: design_system
+  business_content: prototype
+  prototype_patterns: forbidden
+tokens:
+  primary: ["#E6F1FF","#BAD8FF","#91BDFF","#69A0FF","#407FFF","#165DFF","#0940D9"]
+  semantic: {success:"#00B42A", error:"#F53F3F", warning:"#FF7D00", link:"#165DFF"}
+  bg: {container:"#FFFFFF", light:"#F1F3F6", surface:"#F7F8FA", page:"#F2F4F9"}
+  text: {primary:"#000000", secondary:"#666666", placeholder:"#999999", disabled:"#CCCCCC", icon:"#333333"}
+  border: {default:"#E5E6EB", strong:"#D4D5DE", active:"#165DFF"}
+  font_family: '"MiSans","PingFang SC","Microsoft YaHei","Source Han Sans",sans-serif'
+  font_sizes: {caption:12, body:14, body_lg:16, heading_sm:18, heading_md:20, heading_lg:24}
+  spacing: [4,8,12,16,18,24,32,40,48]
+  radius: {sm:4, md:6, lg:8, xl:12}
+  input_height: {default:40, small:32}
+layout:
+  front_header: {default:42, wide:56, wide_breakpoint:1920}
+  front_aside: 260
+  back_header: 56
+  back_aside: 208
+  content_max_width: 1320
+  page_gutter: 16
+  grid_columns: 24
+must_implement:
+  - page_frame: header + nav + main + optional aside
+  - tokens_css_variables: true
+  - buttons: [primary, secondary, outlined, dashed, text]
+  - inputs: [text, textarea, number, password, search, select, date, input_tag]
+  - feedback: [toast, notification, alert, tooltip, popover, popconfirm, dialog, drawer, loading]
+  - data_display: [table, tag, status_dot, card, descriptions, statistic, progress, empty, skeleton, result, pagination]
+  - files: [upload, image_upload, download, viewer]
+  - ai: [composer, message, thinking, review_feedback]
+  - scrollbar: slim_always_visible
+  - states: [empty, loading, error, normal]
+  - accessibility: [keyboard, aria_label, focus_visible]
+productization_redlines:
+  forbidden_frontend_terms: ["P0-", "P1-", "阶段一", "Stage 1", "mock", "stub", "规则桩", "TODO", "待实现", "待开发", "演示流程", "非真实模型"]
+  forbidden_patterns: ["fake_data", "fake_model", "dead_controls", "html_injection", "unbounded_scroll_container"]
+  required: ["source_provenance", "real_import_export", "degraded_visible", "result_consistent_with_report"]
+gate_checks:
+  - tokens_present
+  - redline_grep_zero
+  - no_raw_html
+  - pages_ge_4
+  - build_and_tests
+  - sample_engine_matches_expected
+  - real_llm_review_works
+
+v1_8_1_overrides:
+  version: V1.8.1-loopforge
+  typography:
+    page_title: 24/32 600
+    section_title: 18/26 600
+    card_title: 16/24 600
+    body: 14/22 400
+    label: 12/20 500
+    caption: 12/20 400
+  aux_text_contrast:
+    tertiary: "#5A6270"
+    placeholder: "#6F7683"
+    disabled: "#B0B6C0"
+    rule: helper text uses tertiary or darker; placeholder is not for descriptions; >=4.5:1
+  component_interaction:
+    input_number: minus_plus_buttons_40_32_bounds_keyboard_unit_suffix
+    select: custom_panel_elevation2_primary_selected_keyboard
+    table: surface_header_1px_hover_selected_action_links_pagination
+    button: one_primary_per_view_consistent_height_radius_states
+  numeric_unit_placement: after_numeric_input_not_only_hint
+  navigation: no_standalone_guide_or_spec_page_in_primary_nav
+  agent_kit:
+    position: fixed_bottom_right
+    fab: 44px_height_radius24_primary_elevation3
+    panel: 344px_width
+    states: [block, warn, pass]
+    actions: [goto_*, fix_*]
+    behavior: close_on_esc_or_outside; print_hidden; ui_sidecar_no_calc_change
+  gate_checks_add:
+    - numeric_unit_placement
+    - agent_kit_present_and_actions
+    - no_guide_nav
+    - typography_hierarchy
+    - aux_text_contrast
+
+v1_8_1_addendum:
+  agent_statusbar: 26px_bottom_white_border_top_fields_status; print_hidden
+  no_residual_guide_quick_buttons: true
+  agent_actions_after_run: recalc_and_refresh_assistant
+
+v1_8_2_overrides:
+  version: V1.8.2-loopforge
+  body_font: 14px/22px (12px only tags/captions/helper)
+  card_gap: page 16px; card grid 12px; children margin 0 when parent gap used
+  card_radius: 8px (large 12px); no border-image over rounded cards; gradient via pseudo-element clipped
+  scroll_bottom_padding: 24px min (32px recommended); last content visible at scroll end; no double scroll
+  input_number: "[−] [right-aligned tabular value] [unit] [+], unit not absolute-over-value, label left"
+  button_order: primary solid first, secondary outline/soft after, text last; same vertical order; one primary
+  screen_width: "A/B/C/D share max-width 1320px, horizontal padding 16–24px, bottom 32px"
+  gate_checks_add:
+    - no_border_image_on_cards
+    - body_text_14
+    - card_gap_consistent
+    - scroll_last_content_visible
+    - input_number_alignment
+    - primary_before_secondary
+
+v1_8_3_overrides:
+  version: V1.8.3-loopforge
+  scroll_flex_children: "flex: 0 0 auto; flex-shrink: 0; no clipping by overflow:hidden"
+  acceptance: "collapse/card clientHeight >= scrollHeight; parent scroll container reaches last item at 1440/1920/390"
+
+v1_8_4_overrides:
+  version: V1.8.4-loopforge
+  word_export: "cover on its own page; table of contents starts on a new page; images scale proportionally to A4 content width"
+  input_number: "C-screen basic info/data source numeric values right-aligned; hide native number spin buttons; custom minus/plus retained"
+  ai_review_card: "no top gradient line; 8px radius; no border-image"
+  validation_table: "V1-V4 first column same font-size as second column; bold only, no enlargement/row-height change"
+  toolbar: "refresh left, back-to-workbench right; same secondary button style; refresh loading width fixed; no title shift"
+  logo: "official WLE asset; fixed 36px desktop/32px narrow; radius 8; no stretch/border/glow/shadow; vertically centered; 8px gap"
+  gate_checks_add:
+    - word_cover_toc_separate_pages
+    - report_image_fit_a4_proportional
+    - c_screen_input_number_right_aligned_no_spinner
+    - ai_review_card_no_top_gradient
+    - validation_v1v4_same_fontsize_bold_only
+    - toolbar_refresh_then_back_same_style
+    - refresh_loading_no_layout_shift
+    - logo_asset_consistent

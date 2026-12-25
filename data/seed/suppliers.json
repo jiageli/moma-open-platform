@@ -1,0 +1,46 @@
+[
+  {
+    "id": "cmcc-self",
+    "name": "中国移动",
+    "contact": "张工 · 138****2019",
+    "models": 4,
+    "policy": "零数据留存",
+    "status": "启用",
+    "zdr": "支持",
+    "ttft": 186,
+    "uptime": 99.98
+  },
+  {
+    "id": "agri-tech",
+    "name": "农科智算",
+    "contact": "李工 · 139****5521",
+    "models": 2,
+    "policy": "零数据留存",
+    "status": "启用",
+    "zdr": "支持",
+    "ttft": 142,
+    "uptime": 99.92
+  },
+  {
+    "id": "partner-a",
+    "name": "生态伙伴A",
+    "contact": "王工 · 137****8810",
+    "models": 2,
+    "policy": "保留30天",
+    "status": "启用",
+    "zdr": "不支持",
+    "ttft": 410,
+    "uptime": 99.8
+  },
+  {
+    "id": "partner-b",
+    "name": "生态伙伴B",
+    "contact": "赵工 · 136****1102",
+    "models": 1,
+    "policy": "保留7天",
+    "status": "启用",
+    "zdr": "不支持",
+    "ttft": 920,
+    "uptime": 99.6
+  }
+]

@@ -1,0 +1,157 @@
+key: MOMA
+name: MoMA 开放平台
+dataBaseline: '演示数据 · 2026-12'
+
+repository:
+  provider: github
+  slug: jiageli/moma-open-platform
+  cloneUrl: https://github.com/jiageli/moma-open-platform.git
+  defaultBranch: main
+  workBranchPrefix: loopforge/
+
+toolchain:
+  go: 1.23.4
+  node: 22.12.0
+  python: 3.11
+
+sandbox:
+  profile: pdm-polyglot-docker-v3
+  ports:
+    backend: 28066
+    ai: 28070
+
+sop:
+  id: moma-open-platform-standard-delivery
+  nodes:
+    - preflight
+    - spec
+    - backend
+    - frontend
+    - ai
+    - test
+    - commit-evidence
+    - review
+    - accept
+    - deploy
+    - publish
+    - package
+    - deliver
+
+phases:
+  V1:
+    title: 产品级交付 V1（MoMA 开放平台）
+    doc: docs/requirement/overview.md
+
+contract:
+  requiredPaths:
+    - README.md
+    - AGENTS.md
+    - delivery.yaml
+    - requirement.md
+    - design.md
+    - openapi.yaml
+    - docs/README.md
+    - docs/architecture.md
+    - docs/runbook.md
+    - docs/ui-spec.md
+    - docs/requirement/overview.md
+    - docs/requirement/source/推理服务标准工具链需求规格说明书.txt
+    - docs/requirement/source/行业应用引擎工具链需求规格说明书.txt
+    - docs/prototypes/index.html
+    - docs/prototypes/MoMA开放平台_原型.html
+    - docs/prototypes/README.md
+    - docs/design-system/README.md
+    - docs/design-system/components.md
+    - docs/design-system/tokens.json
+    - docs/design-system/loopforge-spec.yaml
+    - data/seed/manifest.json
+    - data/seed/models.json
+    - data/seed/suppliers.json
+    - data/seed/api_keys.json
+    - data/seed/intents.json
+    - data/seed/mcp_tools.json
+    - data/seed/a2a_agents.json
+    - data/seed/a2a_tasks.json
+    - data/seed/roles.json
+    - backend/go.mod
+    - backend/cmd/server/main.go
+    - frontend/package.json
+    - frontend/src/main.ts
+    - frontend/public/logo.svg
+    - frontend/src/styles/tokens.css
+    - ai/requirements.txt
+    - ai/app/main.py
+    - deploy/docker-compose.yml
+    - deploy/nginx.conf
+    - deploy/.env.example
+    - deploy/backend.Dockerfile
+    - deploy/ai.Dockerfile
+    - scripts/gate.sh
+    - scripts/contract.py
+    - scripts/ci.sh
+    - scripts/seed-demo.sh
+    - scripts/publish.sh
+    - scripts/deploy-server.sh
+    - scripts/package.sh
+    - scripts/healthcheck.sh
+  scripts:
+    - scripts/contract.py
+    - scripts/ci.sh
+    - scripts/gate.sh
+    - scripts/seed-demo.sh
+    - scripts/publish.sh
+    - scripts/deploy-server.sh
+    - scripts/package.sh
+    - scripts/healthcheck.sh
+
+commands:
+  contract: python3 scripts/contract.py check
+  spec: "python3 -c \"import yaml; d = yaml.safe_load(open('openapi.yaml')); assert d['openapi'].startswith('3.')\""
+  docs: "python3 -c \"import yaml; yaml.safe_load(open('delivery.yaml'))\""
+  backend: cd backend && GOFLAGS=-buildvcs=false go build ./... && GOFLAGS=-buildvcs=false go test ./... -count=1
+  frontend: cd frontend && npm ci --no-audit --no-fund --registry=https://registry.npmmirror.com && npm run build
+  ai: cd ai && python3 -m venv .venv && . .venv/bin/activate && pip install -q -i https://mirrors.cloud.tencent.com/pypi/simple -r requirements.txt && pytest -q
+  gate: GOFLAGS=-buildvcs=false bash scripts/gate.sh
+  ci: bash scripts/ci.sh
+  seed: bash scripts/seed-demo.sh
+  compose: docker compose -f deploy/docker-compose.yml config
+  ports:
+    app: 30007
+    path: /moma/
+    api: 18150
+    ai: 18151
+
+api:
+  version: v1
+  spec: openapi.yaml
+  publicPath: /moma/api/v1
+  auth: none
+  envelope:
+    success: '{requestId, boundary, data}'
+    error: '{error:{code,message,details,fields},requestId,timestamp}'
+
+database:
+  name: moma
+  charset: utf8mb4
+  testDriver: sqlite
+  productionDriver: mysql8
+  sharedInstance: personnel-mysql
+
+ai:
+  provider: openai-compatible
+  model: DeepSeek-V4.1-Flash
+  defaultModelEnv: deepseek-v4.1-flash
+  env:
+    key: MOMA_LLM_API_KEY
+    baseUrl: MOMA_LLM_BASE_URL
+    model: MOMA_LLM_MODEL
+  realCapabilities:
+    - model_trial
+    - intent_route
+    - model_probe
+  degraded: '无 Key/超时/解析失败/上游错误诚实降级，不阻塞规则候选；不得 mock 真实调用'
+  needsReview: true
+  boundaries:
+    - 演示数据
+    - 真实模型推理
+    - 需人工复核

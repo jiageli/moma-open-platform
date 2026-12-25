@@ -1,0 +1,57 @@
+[
+  {
+    "name": "田间虫情监测智能体",
+    "url": "https://agri.example.com/a2a/pest-monitor",
+    "ver": "1.0.0",
+    "skills": [
+      "虫情图像识别",
+      "虫口密度统计"
+    ],
+    "modal": "文本/文件/结构化数据",
+    "status": "可用"
+  },
+  {
+    "name": "植保决策智能体",
+    "url": "https://agri.example.com/a2a/plant-protection",
+    "ver": "1.0.0",
+    "skills": [
+      "施药方案生成",
+      "防治阈值判断"
+    ],
+    "modal": "文本/结构化数据",
+    "status": "可用"
+  },
+  {
+    "name": "气象预测智能体",
+    "url": "https://agri.example.com/a2a/weather",
+    "ver": "1.2.0",
+    "skills": [
+      "未来3天温湿度预测",
+      "灾害预警"
+    ],
+    "modal": "文本/结构化数据",
+    "status": "可用"
+  },
+  {
+    "name": "无人机喷洒智能体",
+    "url": "https://agri.example.com/a2a/drone",
+    "ver": "1.0.0",
+    "skills": [
+      "作业路径规划",
+      "喷洒指令下发"
+    ],
+    "modal": "结构化数据",
+    "status": "可用"
+  },
+  {
+    "name": "效果评估智能体",
+    "url": "https://agri.example.com/a2a/eval",
+    "ver": "0.9.0",
+    "skills": [
+      "虫情减退分析",
+      "闭环反馈"
+    ],
+    "modal": "文本/文件",
+    "status": "可用"
+  }
+]

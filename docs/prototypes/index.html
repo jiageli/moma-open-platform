@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MoMA 开放平台 · 可交互设计原型</title>
+<style>
+:root{
+  --navy:#00141a; --ink:#00141a; --ink2:rgba(0,20,26,.68); --ink3:rgba(0,20,26,.45);
+  --cyan:#00cada; --cyan2:#00a2f4; --brand:#008fb8; --blue:#337dff;
+  --grad:linear-gradient(135deg,#00cada 0%,#00a2f4 100%);
+  --grad-dark:linear-gradient(135deg,#003b4d 0%,#00141a 100%);
+  --bg:#f3f6fa; --card:#fff; --line:#e6ecf2; --line2:#edf2f7;
+  --ok:#14b038; --warn:#faad14; --err:#f04134; --purple:#7b61ff;
+  --shadow:0 2px 10px rgba(0,20,26,.04); --shadow-lg:0 10px 36px rgba(0,20,26,.14);
+  --radius:8px; --sidebar:252px; --header:58px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:13px;line-height:1.55;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+a{color:var(--brand);text-decoration:none}
+::-webkit-scrollbar{width:7px;height:7px}::-webkit-scrollbar-thumb{background:#d2dce6;border-radius:6px}::-webkit-scrollbar-track{background:transparent}
+
+/* ===== Top Header ===== */
+.header{height:var(--header);background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 20px 0 16px;position:fixed;top:0;left:0;right:0;z-index:60;box-shadow:0 1px 4px rgba(0,20,26,.03)}
+.logo{display:flex;align-items:center;gap:10px;cursor:pointer;flex-shrink:0}
+.logo-mark{width:30px;height:30px;border-radius:7px;background:var(--grad);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px;letter-spacing:-.5px;box-shadow:0 3px 10px rgba(0,162,244,.28)}
+.logo-text{font-size:16px;font-weight:700;letter-spacing:.2px;color:var(--navy)}
+.logo-text small{font-size:10px;font-weight:500;color:var(--ink3);margin-left:6px;letter-spacing:0}
+.topnav{display:flex;align-items:center;gap:4px;margin-left:28px;height:100%}
+.topnav a{height:100%;display:flex;align-items:center;padding:0 15px;font-size:13.5px;color:var(--ink2);position:relative;transition:color .15s;white-space:nowrap}
+.topnav a:hover{color:var(--brand)}
+.topnav a.active{color:var(--navy);font-weight:600}
+.topnav a.active:after{content:"";position:absolute;bottom:0;left:12px;right:12px;height:3px;border-radius:3px 3px 0 0;background:var(--grad)}
+.hdr-right{display:flex;align-items:center;gap:10px}
+.hdr-right .role-sel{border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--navy);font-size:12px;font-weight:600;padding:5px 10px;outline:none;cursor:pointer;min-width:104px;transition:.15s}
+.hdr-right .role-sel:hover{border-color:var(--brand);color:var(--brand);box-shadow:0 0 0 3px rgba(0,162,244,.08)}
+.hdr-search{display:flex;align-items:center;gap:6px;background:#f4f7fa;border:1px solid var(--line);border-radius:16px;padding:0 10px;height:30px;width:190px;color:var(--ink3)}
+.hdr-search input{border:none;background:transparent;outline:none;width:100%;font-size:12px}
+.hdr-btn{height:30px;padding:0 10px;border-radius:5px;display:flex;align-items:center;gap:5px;color:var(--ink2);font-size:12px;transition:.15s}
+.hdr-btn:hover{background:#f0f6fa;color:var(--brand)}
+.space-pill{background:#e8f8fb;color:#007c9e;border:1px solid #c5edf5;border-radius:14px;padding:3px 10px;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.role-pill{background:#f0f4ff;color:var(--blue);border:1px solid #dbe5ff;border-radius:14px;padding:3px 10px;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+
+/* ===== Sidebar ===== */
+.sidebar{position:fixed;top:var(--header);left:0;bottom:0;width:var(--sidebar);background:#fff;border-right:1px solid var(--line);z-index:50;display:flex;flex-direction:column;transition:width .2s}
+.sidebar.collapsed{width:0;overflow:hidden}
+.side-top{padding:12px 14px 10px;border-bottom:1px solid var(--line2)}
+.side-label{font-size:11px;color:var(--ink3);letter-spacing:.6px;margin-bottom:8px;font-weight:600}
+.side-search{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:5px;padding:0 8px;height:30px;background:#fafcfd}
+.side-search input{border:none;outline:none;background:transparent;width:100%;font-size:12px}
+.side-tree{overflow-y:auto;flex:1;padding:8px 0 20px}
+.tree-item{display:flex;align-items:center;gap:7px;padding:7px 12px 7px 14px;cursor:pointer;font-size:12.5px;color:var(--ink2);transition:.12s;position:relative;border-left:3px solid transparent}
+.tree-item:hover{background:#f5f9fc;color:var(--navy)}
+.tree-item.active{background:#e9f8fb;color:#007b9d;font-weight:600;border-left-color:var(--cyan2)}
+.tree-item .t-arrow{width:12px;font-size:10px;color:var(--ink3);flex-shrink:0;transition:transform .15s;text-align:center}
+.tree-item.open .t-arrow{transform:rotate(90deg)}
+.tree-item .t-dot{width:6px;height:6px;border-radius:50%;background:#c6d4df;flex-shrink:0;margin:0 3px}
+.tree-item.active .t-dot{background:var(--cyan2)}
+.tree-item .t-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tree-children{display:none}
+.tree-children.show{display:block}
+.tree-item.lvl1{font-weight:600;color:var(--navy);padding-left:12px}
+.tree-item.lvl2{padding-left:22px}
+.tree-item.lvl3{padding-left:36px;font-size:12px}
+.tree-item.lvl4{padding-left:50px;font-size:12px}
+.side-foot{padding:10px 14px;border-top:1px solid var(--line2);font-size:11px;color:var(--ink3);display:flex;justify-content:flex-end;align-items:center;gap:6px}
+.role-sel{border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--navy);font-size:11px;padding:3px 6px;outline:none;cursor:pointer;max-width:108px}
+.fcard.role-active{border-color:var(--cyan2);box-shadow:0 0 0 2px rgba(0,202,218,.15);background:#f4fcfd}
+
+/* ===== Main ===== */
+.main{margin-left:var(--sidebar);margin-top:var(--header);min-height:calc(100vh - var(--header));transition:margin-left .2s}
+.main.full{margin-left:0}
+.page{padding:20px 26px 40px;max-width:1600px;margin:0 auto}
+.crumb{display:flex;align-items:center;gap:6px;color:var(--ink3);font-size:12px;margin-bottom:12px}
+.crumb span{cursor:pointer}.crumb span:hover{color:var(--brand)}
+.crumb b{color:var(--ink);font-weight:600}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px}
+.page-title{font-size:21px;font-weight:700;letter-spacing:.2px;color:var(--navy);display:flex;align-items:center;gap:10px}
+.page-title .badge-new{font-size:10px;font-weight:600;background:linear-gradient(135deg,#e0f9fc,#e6f2ff);color:#0086a8;border:1px solid #bfeaf3;padding:2px 7px;border-radius:10px}
+.page-desc{color:var(--ink2);font-size:12.5px;margin-top:5px;max-width:900px}
+.page-actions{display:flex;gap:8px;flex-shrink:0;flex-wrap:wrap}
+
+/* Tabs */
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:9px 16px;font-size:13px;color:var(--ink2);cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:.15s;position:relative}
+.tab:hover{color:var(--brand)}
+.tab.active{color:var(--brand);font-weight:600;border-bottom-color:var(--cyan2)}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.subtab{padding:5px 12px;border-radius:14px;background:#fff;border:1px solid var(--line);font-size:12px;color:var(--ink2);transition:.15s}
+.subtab:hover{border-color:var(--cyan2);color:var(--brand)}
+.subtab.active{background:var(--grad);border-color:transparent;color:#fff;font-weight:600}
+
+/* Cards & Grid */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;margin-bottom:14px}
+.card-t{font-size:14px;font-weight:700;color:var(--navy);display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.card-t .sub{font-size:11.5px;color:var(--ink3);font-weight:400}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:1200px){.g4,.g5{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){.g2,.g3,.g4,.g5{grid-template-columns:1fr}}
+
+/* Stat */
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.stat:after{content:"";position:absolute;right:-16px;top:-16px;width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,rgba(0,202,218,.08),rgba(0,162,244,.02))}
+.stat .k{font-size:12px;color:var(--ink2);display:flex;align-items:center;gap:6px}
+.stat .v{font-size:24px;font-weight:700;color:var(--navy);margin:4px 0 2px;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.stat .v small{font-size:12px;color:var(--ink3);font-weight:500;margin-left:3px}
+.stat .d{font-size:11px;color:var(--ink3)}
+.stat .up{color:var(--ok);font-weight:600}.stat .down{color:var(--err);font-weight:600}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 13px;border-radius:5px;font-size:12.5px;font-weight:500;border:1px solid var(--line);background:#fff;color:var(--ink);transition:.15s;white-space:nowrap}
+.btn:hover{border-color:var(--cyan2);color:var(--brand)}
+.btn-primary{background:var(--grad);border-color:transparent;color:#fff;font-weight:600;box-shadow:0 2px 8px rgba(0,162,244,.22)}
+.btn-primary:hover{filter:brightness(1.05);color:#fff;border-color:transparent}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--brand)}
+.btn-ghost:hover{background:#eaf7fb}
+.btn-danger{color:var(--err);border-color:#f9d3cf}
+.btn-danger:hover{background:#fff2f0;border-color:var(--err);color:var(--err)}
+.btn-sm{height:25px;padding:0 9px;font-size:11.5px}
+.btn-lg{height:40px;padding:0 24px;font-size:14px;border-radius:20px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* Tags */
+.tag{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:500;white-space:nowrap}
+.tag-blue{background:#e8f3ff;color:#2670e0}.tag-cyan{background:#e3f8fb;color:#0086a8}
+.tag-green{background:#e8f8ee;color:#149c3a}.tag-orange{background:#fff5e3;color:#c98200}
+.tag-red{background:#fff0ee;color:#d9382c}.tag-gray{background:#f0f3f6;color:#6c7f8e}
+.tag-purple{background:#f1edff;color:#6b4ce6}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block;background:currentColor}
+
+/* Table */
+.tbl-wrap{overflow:auto;border:1px solid var(--line);border-radius:6px;background:#fff}
+table.tbl{width:100%;border-collapse:collapse;font-size:12.5px;white-space:nowrap}
+.tbl th{background:#f7fafc;color:var(--ink2);font-weight:600;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);position:sticky;top:0}
+.tbl td{padding:9px 12px;border-bottom:1px solid var(--line2);color:var(--ink);max-width:320px;overflow:hidden;text-overflow:ellipsis}
+.tbl tbody tr:hover{background:#f8fcfe}
+.tbl tbody tr:last-child td{border-bottom:none}
+.tbl .ops{display:flex;gap:8px}
+.tbl .ops button{color:var(--brand);font-size:12px}.tbl .ops button:hover{text-decoration:underline}
+.tbl .ops button.danger{color:var(--err)}
+.tbl-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.tbl-filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.input,.select,.textarea{border:1px solid var(--line);border-radius:5px;padding:0 10px;height:30px;background:#fff;outline:none;transition:.15s;font-size:12.5px}
+.input:focus,.select:focus,.textarea:focus{border-color:var(--cyan2);box-shadow:0 0 0 2px rgba(0,202,218,.12)}
+.textarea{height:auto;padding:8px 10px;resize:vertical;width:100%}
+.input-sm{height:26px;font-size:12px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;color:var(--ink2);margin-bottom:5px;font-weight:500}
+.field label .req{color:var(--err);margin-left:2px}
+.field .hint{font-size:11px;color:var(--ink3);margin-top:4px}
+.pager{display:flex;justify-content:space-between;align-items:center;padding:9px 2px;font-size:12px;color:var(--ink3)}
+
+/* Flow / Steps */
+.steps{display:flex;align-items:stretch;gap:0;overflow-x:auto;padding:6px 0}
+.step{flex:1;min-width:110px;position:relative;padding:0 8px}
+.step .s-num{width:24px;height:24px;border-radius:50%;background:#e8f7fb;color:#0086a8;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;margin:0 auto 7px;border:2px solid #fff;box-shadow:0 0 0 1px #c8edf5;position:relative;z-index:2}
+.step.done .s-num{background:var(--grad);color:#fff;box-shadow:0 0 0 1px transparent}
+.step:not(:last-child):after{content:"";position:absolute;top:17px;left:calc(50% + 15px);right:calc(-50% + 15px);height:2px;background:#dce9f0}
+.step.done:not(:last-child):after{background:var(--cyan2)}
+.step .s-t{font-size:12px;font-weight:600;text-align:center;color:var(--navy)}
+.step .s-d{font-size:11px;color:var(--ink3);text-align:center;margin-top:2px}
+
+/* Progress & bars */
+.bar{height:6px;background:#edf2f7;border-radius:4px;overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:4px;background:var(--grad);transition:width .4s}
+.bar.green>i{background:linear-gradient(90deg,#2fd06a,#14b038)}
+.bar.orange>i{background:linear-gradient(90deg,#ffc95c,#faad14)}
+.bar.red>i{background:linear-gradient(90deg,#ff7c70,#f04134)}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;font-size:12.5px}
+.kv .k{color:var(--ink3)}
+.kv .v{color:var(--ink);word-break:break-all}
+
+/* Switch */
+.switch{width:34px;height:19px;border-radius:10px;background:#d5dee6;position:relative;transition:.2s;display:inline-block;flex-shrink:0;cursor:pointer;vertical-align:middle}
+.switch:after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.switch.on{background:var(--cyan2)}
+.switch.on:after{left:17px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--line2)}
+.setting-row:last-child{border-bottom:none}
+.setting-row .st{font-size:12.5px;font-weight:600;color:var(--navy)}
+.setting-row .sd{font-size:11.5px;color:var(--ink3);margin-top:2px}
+
+/* Code */
+.code{background:#0d1b24;color:#d7e8f2;border-radius:6px;padding:12px 14px;font-family:Consolas,"SFMono-Regular",Menlo,monospace;font-size:11.5px;line-height:1.65;overflow:auto;position:relative;white-space:pre}
+.code .cp{position:absolute;right:8px;top:8px;background:rgba(255,255,255,.1);color:#cfe6f2;border-radius:4px;padding:2px 8px;font-size:10.5px;cursor:pointer}
+.code .cp:hover{background:rgba(0,202,218,.35)}
+.code .kw{color:#5cd6ef}.code .str{color:#a8e6a3}.code .num{color:#ffc46b}.code .cm{color:#6d8a99}
+
+/* Feature / model cards */
+.fcard{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:15px;box-shadow:var(--shadow);transition:.18s;cursor:pointer;position:relative}
+.fcard:hover{border-color:#9ee3f0;box-shadow:0 6px 20px rgba(0,162,244,.1);transform:translateY(-2px)}
+.fcard .fc-ic{width:32px;height:32px;border-radius:7px;background:linear-gradient(135deg,#e4f9fc,#e8f2ff);color:#008fb8;display:flex;align-items:center;justify-content:center;font-size:15px;margin-bottom:10px;font-weight:700}
+.fcard h4{font-size:13.5px;color:var(--navy);margin-bottom:5px}
+.fcard p{font-size:11.5px;color:var(--ink2);line-height:1.6}
+.fcard .fc-meta{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+
+/* Modal / Drawer */
+.mask{position:fixed;inset:0;background:rgba(0,20,26,.42);z-index:100;display:none;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+.mask.show{display:flex}
+.modal{background:#fff;border-radius:10px;width:560px;max-width:92vw;max-height:88vh;display:flex;flex-direction:column;box-shadow:var(--shadow-lg);animation:pop .16s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.modal-hd{padding:15px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.modal-hd h3{font-size:15px;font-weight:700;color:var(--navy)}
+.modal-bd{padding:18px 20px;overflow:auto;flex:1}
+.modal-ft{padding:12px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+.drawer-mask{position:fixed;inset:0;background:rgba(0,20,26,.35);z-index:100;display:none}
+.drawer-mask.show{display:block}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:620px;max-width:94vw;background:#fff;z-index:101;box-shadow:-8px 0 32px rgba(0,20,26,.14);display:none;flex-direction:column;animation:slide .2s ease-out}
+.drawer.show{display:flex}
+@keyframes slide{from{transform:translateX(30px);opacity:.6}to{transform:none;opacity:1}}
+.drawer-hd{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.drawer-hd h3{font-size:16px;font-weight:700}
+.drawer-bd{padding:18px 20px;overflow:auto;flex:1}
+.drawer-ft{padding:12px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+.close-x{font-size:18px;color:var(--ink3);width:26px;height:26px;border-radius:5px;display:flex;align-items:center;justify-content:center}
+.close-x:hover{background:#f2f5f8;color:var(--ink)}
+
+/* Toast */
+.toasts{position:fixed;top:70px;right:20px;z-index:200;display:flex;flex-direction:column;gap:8px}
+.toast{background:#fff;border:1px solid var(--line);border-left:3px solid var(--cyan2);border-radius:6px;padding:10px 14px;box-shadow:var(--shadow-lg);font-size:12.5px;min-width:220px;animation:pop .16s}
+.toast.ok{border-left-color:var(--ok)}.toast.err{border-left-color:var(--err)}.toast.warn{border-left-color:var(--warn)}
+
+/* Empty & misc */
+.empty{text-align:center;padding:34px 10px;color:var(--ink3);font-size:12.5px}
+.empty .e-ic{font-size:28px;opacity:.35;margin-bottom:6px}
+.muted{color:var(--ink3)}.small{font-size:11.5px}.bold{font-weight:600}
+.mono{font-family:Consolas,Menlo,monospace;font-size:11.5px}
+.divider{height:1px;background:var(--line2);margin:14px 0}
+.alert{background:#eaf8fb;border:1px solid #c6edf5;color:#006f8a;border-radius:6px;padding:9px 12px;font-size:12px;margin-bottom:12px}
+.alert.warn{background:#fff8e8;border-color:#ffe2a8;color:#9a6500}
+.alert.err{background:#fff2f0;border-color:#ffd0ca;color:#c2372b}
+.note-list{padding-left:18px;font-size:12px;color:var(--ink2)}
+.note-list li{margin:4px 0}
+.chip{display:inline-block;background:#f1f6fa;border:1px solid var(--line);border-radius:4px;padding:2px 8px;font-size:11.5px;color:var(--ink2);cursor:pointer;transition:.15s;margin:0 5px 5px 0}
+.chip:hover,.chip.sel{background:#e5f8fb;border-color:var(--cyan2);color:#007b9d}
+.progress-line{height:4px;background:#eef3f7;border-radius:3px;overflow:hidden;margin-top:6px}
+.progress-line>i{display:block;height:100%;background:var(--grad);transition:width .35s}
+
+/* Home Hero */
+
+/* Playground */
+.pg{display:grid;grid-template-columns:220px 1fr 260px;gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;min-height:420px;background:#fff}
+@media(max-width:1000px){.pg{grid-template-columns:1fr}}
+.pg-left{border-right:1px solid var(--line);padding:12px;background:#fafcfd}
+.pg-mid{display:flex;flex-direction:column;min-width:0}
+.pg-top{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pg-chat{flex:1;padding:16px;overflow-y:auto;max-height:360px;background:#fcfdfe}
+.msg{display:flex;gap:10px;margin-bottom:14px;align-items:flex-start}
+.msg .m-av{width:26px;height:26px;border-radius:6px;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.msg.user .m-av{background:#475569}
+.msg .m-bd{background:#fff;border:1px solid var(--line);border-radius:6px;padding:9px 12px;max-width:82%;font-size:12.5px;line-height:1.7;white-space:pre-wrap}
+.msg.user .m-bd{background:#eaf8fb;border-color:#c9edf5}
+.pg-in{padding:10px 14px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:flex-end}
+.pg-right{border-left:1px solid var(--line);padding:12px;background:#fafcfd;font-size:12px}
+.hist-item{padding:7px 8px;border-radius:5px;cursor:pointer;font-size:11.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist-item:hover,.hist-item.active{background:#e8f8fb;color:#007b9d}
+
+/* Architecture diagram */
+.arch{background:#f8fbfd;border:1px solid var(--line);border-radius:8px;padding:16px;overflow:auto}
+.arch svg{display:block;margin:0 auto;max-width:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--ink2);margin-top:8px}
+.legend i{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:4px;vertical-align:-1px}
+
+/* Org tree */
+.org-node{border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:#fff;margin-bottom:8px}
+.org-children{margin-left:22px;border-left:1px dashed #cfe0ea;padding-left:12px;margin-top:8px}
+
+/* Compare */
+.cmp-card{border:1px solid var(--line);border-radius:8px;padding:14px;background:#fff;cursor:pointer;transition:.15s}
+.cmp-card:hover,.cmp-card.sel{border-color:var(--cyan2);box-shadow:0 0 0 2px rgba(0,202,218,.12)}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="logo" onclick="go('home')">
+    <div class="logo-mark">MoMA</div>
+    <div class="logo-text">MoMA 开放平台</div>
+  </div>
+  <div class="hdr-right">
+    <select id="roleSelect" class="role-sel" onchange="setRole(this.value)" title="切换角色"><option>平台管理员</option><option>运营人员</option><option>应用开发者</option><option>访客</option></select>
+    <div class="avatar" title="当前用户">董</div>
+  </div>
+</header>
+
+<aside class="sidebar" id="sidebar">
+  <div class="side-tree" id="sideTree" style="padding-top:14px"></div>
+  <div class="side-foot"><span onclick="toggleSidebar()" style="cursor:pointer;color:var(--brand)">收起 ◀</span></div>
+</aside>
+
+<main class="main" id="main"><div class="page" id="page"></div></main>
+
+<div class="mask" id="mask" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal">
+    <div class="modal-hd"><h3 id="mTitle">标题</h3><button class="close-x" onclick="closeModal()">×</button></div>
+    <div class="modal-bd" id="mBody"></div>
+    <div class="modal-ft" id="mFoot"></div>
+  </div>
+</div>
+<div class="drawer-mask" id="drawerMask" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-hd"><h3 id="dTitle">详情</h3><button class="close-x" onclick="closeDrawer()">×</button></div>
+  <div class="drawer-bd" id="dBody"></div>
+  <div class="drawer-ft" id="dFoot"></div>
+</div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+/* ============================================================
+   MoMA 开放平台 · 可交互设计原型
+   功能导航严格取自投标文件目录中的功能性章节（已排除建设目标、
+   实施保障、标准与规范、运维保障体系、安全合规保障、可扩展性设计、
+   可维护性设计、可测试性设计、安全等保测评落实、配置管理、变更管理、
+   发布管理等非功能章节）
+   ============================================================ */
+const ICONS = {home:'⌂',eng:'◈',infer:'⬡',tool:'✦',shield:'⛨',route:'⇄',cpu:'▣',chart:'▤',api:'⌘',key:'⚿',agent:'❖'};
+const NAV = [
+  {id:'home',name:'平台首页',lvl:0,leaf:true},
+  {id:'eng',name:'行业应用引擎工具链',lvl:1,children:[
+    {id:'ecology',name:'生态汇聚',lvl:2,leaf:true},
+    {id:'mcp-access',name:'MCP资源与工具接入',lvl:2,leaf:true},
+    {id:'mcp-service',name:'MCP服务构建与部署',lvl:2,leaf:true},
+    {id:'mcp-govern',name:'MCP运行监控与治理',lvl:2,leaf:true},
+    {id:'a2a',name:'A2A协议与协同机制',lvl:2,leaf:true},
+    {id:'sense',name:'模型实时感知',lvl:2,leaf:true}
+  ]},
+  {id:'infer',name:'推理服务标准工具链',lvl:1,children:[
+    {id:'uni-infer',name:'统一推理服务',lvl:2,leaf:true},
+    {id:'api-auth',name:'API鉴权与调用',lvl:2,leaf:true},
+    {id:'multi-model',name:'调用多模型与服务集成',lvl:2,leaf:true}
+  ]},
+  {id:'sysmgmt',name:'系统管理',lvl:0,leaf:true}
+];
+const NODE_MAP = {}; let FUNC_COUNT = 0;
+(function walk(nodes,parent){
+  nodes.forEach(n=>{n.parent=parent;NODE_MAP[n.id]=n;if(!n.leaf&&n.children)walk(n.children,n.id);else if(n.id!=='home')FUNC_COUNT++;});
+})(NAV,null);
+
+let STATE={page:'home',tab:0,subtab:0,role:'平台管理员',expanded:new Set(['eng','infer']),apiKeys:[],intentRules:[],mcpTools:[],suppliers:[],deployTasks:[],alerts:[],selectedModel:null,routePref:{mode:'均衡',providerSort:'延迟优先',zdr:true,distill:false,cache:true,defaultModel:'moma-agri-72b',whiteList:[],blackList:[]}};
+const MODELS=[
+ {id:'moma-agri-72b',name:'农业大模型 72B',vendor:'中国移动',modality:'文本',type:'语言模型',ctx:'128K',ttft:186,tps:68,uptime:99.98,score:94,price:'¥0.008/千Token',status:'公开上线',tags:['农业问答','农技咨询','推理'],zdr:true,desc:'基于大规模行业语料与农业种植知识增强训练，具备农技问答、方案生成、信息提取能力。'},
+ {id:'moma-agri-vl',name:'多模态病虫害识别',vendor:'中国移动',modality:'文+图',type:'多模态理解',ctx:'32K',ttft:242,tps:52,uptime:99.95,score:92,price:'¥0.012/千Token',status:'公开上线',tags:['病虫害诊断','作物识别','图像理解'],zdr:true,desc:'支持作物叶片图像与文本联合输入，输出病虫害类别、危害等级与防治建议。'},
+ {id:'agri-crop-13b',name:'作物长势分析 13B',vendor:'农科智算',modality:'文本',type:'语言模型',ctx:'64K',ttft:142,tps:96,uptime:99.92,score:89,price:'¥0.004/千Token',status:'公开上线',tags:['长势预测','产量估算','低成本'],zdr:true,desc:'面向 acreage 与生育期分析的轻量模型，成本优势明显，适合批量推理。'},
+ {id:'agri-diffusion-img',name:'农田病害图谱生成',vendor:'生态伙伴A',modality:'文生图',type:'图片生成',ctx:'-',ttft:410,tps:18,uptime:99.80,score:86,price:'¥0.06/张',status:'公开上线',tags:['文生图','图生图','培训素材'],zdr:false,desc:'生成作物病害图谱与农田示意图片，用于农技培训与科普素材制作。'},
+ {id:'agri-video-gen',name:'农事作业视频生成',vendor:'生态伙伴B',modality:'文/图生视频',type:'视频生成',ctx:'-',ttft:920,tps:9,uptime:99.60,score:83,price:'¥0.35/条',status:'灰度',tags:['文生视频','图生视频'],zdr:false,desc:'输出农业培训、作业演示短视频素材，当前处于灰度验证阶段。'},
+ {id:'moma-asr',name:'农技语音识别',vendor:'中国移动',modality:'音频→文本',type:'语音识别',ctx:'-',ttft:95,tps:120,uptime:99.99,score:91,price:'¥0.002/字符',status:'公开上线',tags:['语音转写','方言适配'],zdr:true,desc:'支持农户语音咨询转写，适配田间噪声与部分地方口音。'},
+ {id:'moma-tts',name:'农技语音合成',vendor:'中国移动',modality:'文本→音频',type:'语音生成',ctx:'-',ttft:110,tps:110,uptime:99.97,score:88,price:'¥0.005/秒',status:'公开上线',tags:['语音播报','有声咨询'],zdr:true,desc:'将农技建议合成为自然语音，面向农户语音交互场景。'},
+ {id:'bge-agri-embed',name:'农业知识嵌入模型',vendor:'开源生态',modality:'文本→向量',type:'嵌入式表示',ctx:'8K',ttft:28,tps:420,uptime:99.99,score:90,price:'¥0.0005/千Token',status:'公开上线',tags:['向量化','语义检索'],zdr:true,desc:'面向农业知识库文档向量化与语义检索。'},
+ {id:'bge-agri-rerank',name:'农业检索重排序',vendor:'开源生态',modality:'文+文',type:'重排序',ctx:'8K',ttft:35,tps:380,uptime:99.98,score:89,price:'¥0.001/千Token',status:'即将下线',tags:['Rerank','检索优化'],zdr:true,desc:'对知识库召回段落进行重排序，提升农技知识问答准确度。'}
+];
+const SUPPLIER_DATA=[
+ {id:'cmcc-self',name:'中国移动',contact:'张工 · 138****2019',models:4,policy:'零数据留存',status:'启用',zdr:'支持',ttft:186,uptime:99.98},
+ {id:'agri-tech',name:'农科智算',contact:'李工 · 139****5521',models:2,policy:'零数据留存',status:'启用',zdr:'支持',ttft:142,uptime:99.92},
+ {id:'partner-a',name:'生态伙伴A',contact:'王工 · 137****8810',models:2,policy:'保留30天',status:'启用',zdr:'不支持',ttft:410,uptime:99.80},
+ {id:'partner-b',name:'生态伙伴B',contact:'赵工 · 136****1102',models:1,policy:'保留7天',status:'启用',zdr:'不支持',ttft:920,uptime:99.60}
+];
+const DEF_KEYS=[
+ {id:'ak-prod-01',name:'农田监测生产密钥',scope:'全部公开模型',limit:'100万 Token/日',status:'启用',created:'2026-11-12',last:'2分钟前',owner:'种植监测应用'},
+ {id:'ak-test-02',name:'病虫害诊断灰度密钥',scope:'灰度模型 + 多模态VL',limit:'10万 Token/日',status:'启用',created:'2026-12-02',last:'18分钟前',owner:'植保决策智能体'},
+ {id:'ak-batch-03',name:'历史数据批量推理',scope:'作物长势分析 13B',limit:'500万 Token/日',status:'停用',created:'2026-10-08',last:'2026-11-30',owner:'科研分析组'}
+];
+const DEF_INTENTS=[
+ {code:'agri_qa',name:'农业知识问答',desc:'农作物种植技术、政策法规、施肥用药咨询',target:'模型 · 农业大模型',backup:'模型 · 作物长势分析13B',on:true},
+ {code:'pest_vision',name:'病虫害图像诊断',desc:'输入作物叶片图片，识别病虫害类型与等级',target:'智能体 · 植保决策智能体',backup:'模型 · 多模态病虫害识别',on:true},
+ {code:'data_calc',name:'结构化数据分析',desc:'土壤墒情、气象时序数据统计与预测',target:'工具 · 数据分析MCP工具',backup:'模型 · 作物长势分析13B',on:true},
+ {code:'content_gen',name:'农技素材生成',desc:'生成培训图文、作业演示视频',target:'模型 · 农田病害图谱生成',backup:'模型 · 农业大模型',on:false}
+];
+STATE.apiKeys=JSON.parse(JSON.stringify(DEF_KEYS));STATE.intentRules=JSON.parse(JSON.stringify(DEF_INTENTS));
+
+/* ============ Utility ============ */
+const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(msg,type='ok'){const d=document.createElement('div');d.className='toast '+type;d.textContent=msg;$('#toasts').appendChild(d);setTimeout(()=>{d.style.opacity=0;d.style.transition='.25s';setTimeout(()=>d.remove(),260)},2800)}
+function copy(txt){navigator.clipboard?.writeText(txt).then(()=>toast('已复制到剪贴板')).catch(()=>toast('复制成功'))}
+function badge(status){const m={'公开上线':'tag-green','灰度':'tag-blue','即将下线':'tag-orange','下线':'tag-gray','启用':'tag-green','停用':'tag-gray','可用':'tag-green','不可用':'tag-red','已完成':'tag-green','执行中':'tag-blue','已接收':'tag-cyan','失败':'tag-red','待部署':'tag-gray','部署中':'tag-blue','部署成功':'tag-green','部署失败':'tag-red','通过':'tag-green','驳回':'tag-red','待审批':'tag-orange','高':'tag-red','中':'tag-orange','低':'tag-blue'};return `<span class="tag ${m[status]||'tag-gray'}"><i class="dot"></i>${esc(status)}</span>`}
+function statusTag(s){return badge(s)}
+function openModal(title,body,foot){$('#mTitle').textContent=title;$('#mBody').innerHTML=body;$('#mFoot').innerHTML=foot||'<button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="closeModal();toast(\'操作已提交\')">确定</button>';$('#mask').classList.add('show')}
+function closeModal(){$('#mask').classList.remove('show')}
+function openDrawer(title,body,foot){$('#dTitle').textContent=title;$('#dBody').innerHTML=body;$('#dFoot').innerHTML=foot||'<button class="btn" onclick="closeDrawer()">关闭</button>';$('#drawerMask').classList.add('show');$('#drawer').classList.add('show')}
+function closeDrawer(){$('#drawerMask').classList.remove('show');$('#drawer').classList.remove('show')}
+function toggleSidebar(){$('#sidebar').classList.toggle('collapsed');$('#main').classList.toggle('full');setTimeout(()=>{},220)}
+/* ============ 角色与分级权限交互 ============ */
+const ROLE_CONF={
+ '平台管理员':{level:4,menus:null,desc:'平台级配置、账号风控封禁、并发等级调整、大额充值审核'},
+ '运营人员':{level:3,menus:null,desc:'资源运营、供应商纳管、质量处置、全局路由权重与黑名单'},
+ '应用开发者':{level:2,menus:['home','eng','ecology','mcp-access','mcp-service','mcp-govern','a2a','sense','infer','uni-infer','api-auth','multi-model'],desc:'调用模型服务、管理自身应用与密钥、查看使用统计'},
+ '访客':{level:1,menus:['home','eng','ecology'],desc:'仅浏览公开的模型服务信息'}
+};
+const READONLY_FNS=new Set(['showModelDetail','plazaSet','simulateRoute','runIntent','runConvert','runProtoTest','copy','closeModal','closeDrawer','go','toggleSwitch']);
+const OPS_FNS=new Set(['supplierWizardModal','supplierStep2','supplierStep3','finishSupplier']);
+const ADMIN_FNS=new Set(['createOrg']);
+function isMenuAllowed(id){
+  const conf=ROLE_CONF[STATE.role];if(!conf.menus)return true;
+  if(conf.menus.includes(id))return true;
+  const n=NODE_MAP[id];return !!(n&&n.children&&n.children.some(c=>isMenuAllowed(c.id)));
+}
+function visibleNav(nodes){return nodes.filter(n=>isMenuAllowed(n.id)).map(n=>n.children?{...n,children:visibleNav(n.children)}:n)}
+function setRole(r){
+  if(!ROLE_CONF[r])return;
+  STATE.role=r;
+  const sel=$('#roleSelect');if(sel)sel.value=r;
+  if(!isMenuAllowed(STATE.page)){go('home');return}
+  renderTree();renderPage();
+}
+function gateByRole(){
+  const lvl=ROLE_CONF[STATE.role].level;
+  $$('#page button').forEach(b=>{
+    const oc=b.getAttribute('onclick')||'';
+    const m=oc.match(/([A-Za-z_$][\w$]*)\s*\(/);
+    const fn=m?m[1]:'';
+    let need=2;
+    if(READONLY_FNS.has(fn))need=1;
+    else if(ADMIN_FNS.has(fn)||/组织创建|权限配置|风控封禁/.test(oc))need=4;
+    else if(OPS_FNS.has(fn))need=3;
+    b.style.display=lvl>=need?'':'none';
+  });
+}
+
+/* ============ Navigation ============ */
+function nodeHasVisibleMatch(n,q){if(n.name.toLowerCase().includes(q))return true;return n.children?n.children.some(c=>nodeHasVisibleMatch(c,q)):false}
+function treeHtml(nodes,q){return nodes.map(n=>{
+  if(q&&!nodeHasVisibleMatch(n,q))return '';
+  const open=q?true:STATE.expanded.has(n.id);
+  const isActive=STATE.page===n.id;
+  const hasKids=n.children&&n.children.length;
+  return `<div class="tree-item lvl${n.lvl} ${open?'open':''} ${isActive?'active':''}" onclick="treeClick('${n.id}')">
+    <span class="t-arrow" onclick="event.stopPropagation();toggleNode('${n.id}')">${hasKids?'▶':''}</span>
+    ${hasKids?'':`<span class="t-dot"></span>`}
+    <span class="t-name" title="${esc(n.name)}">${esc(n.name)}</span>
+  </div>${hasKids?`<div class="tree-children ${open?'show':''}">${treeHtml(n.children,q)}</div>`:''}`;
+}).join('')}
+function toggleNode(id){STATE.expanded.has(id)?STATE.expanded.delete(id):STATE.expanded.add(id);renderTree()}
+function treeClick(id){let n=NODE_MAP[id];while(n&&n.parent){STATE.expanded.add(n.parent);n=NODE_MAP[n.parent]}go(id)}
+function renderTree(){const q=($('#sideSearch')?.value||'').trim().toLowerCase();$('#sideTree').innerHTML=treeHtml(visibleNav(NAV),q)}
+function go(id,opt={}){if(!NODE_MAP[id]||!isMenuAllowed(id))id='home';let n=NODE_MAP[id];if(n.children&&n.children.length&&!n.leaf){id=n.children[0].id;n=NODE_MAP[id]}
+  STATE.page=id;STATE.tab=opt.tab||0;STATE.subtab=opt.subtab||0;
+  let p=n,bc=[];while(p){bc.unshift(p);p=NODE_MAP[p.parent]}
+  STATE.breadcrumb=bc;
+  location.hash='#/'+id;renderTree();renderPage();$('#main').scrollTop=0;window.scrollTo(0,0)}
+window.addEventListener('hashchange',()=>{const id=location.hash.replace(/^#\//,'');if(id&&id!==STATE.page&&NODE_MAP[id])go(id)});
+
+/* ============ Generic Block Renderers ============ */
+function renderBlocks(blocks){return (blocks||[]).map(b=>{
+  if(typeof b==='string')return b;
+  switch(b.type){
+    case 'stat':return `<div class="grid g${b.cols||4}" style="margin-bottom:14px">${b.items.map(s=>`<div class="stat"><div class="k">${esc(s.k)}</div><div class="v">${esc(s.v)}${s.unit?`<small>${esc(s.unit)}</small>`:''}</div><div class="d">${s.d||''}</div></div>`).join('')}</div>`;
+    case 'steps':return `<div class="card"><div class="card-t">${esc(b.title||'处理流程')}</div><div class="steps">${b.items.map((s,i)=>`<div class="step ${i<(b.done??b.items.length)?'done':''}"><div class="s-num">${i+1}</div><div class="s-t">${esc(s.t)}</div><div class="s-d">${esc(s.d||'')}</div></div>`).join('')}</div></div>`;
+    case 'table':return renderTable(b);
+    case 'cards':return `<div class="grid g${b.cols||3}" style="margin-bottom:14px">${b.items.map(c=>`<div class="fcard ${c.active?'role-active':''}" ${c.go?`onclick="go('${c.go}'${c.tab!=null?',{tab:'+c.tab+'}':''})"`:''} ${c.action?`onclick="${c.action}"`:''}><div class="fc-ic">${c.icon||'✦'}</div><h4>${esc(c.title)}${c.active?' <span class="tag tag-cyan" style="vertical-align:middle">当前</span>':''}</h4><p>${esc(c.desc)}</p>${c.tags?`<div class="fc-meta">${c.tags.map(t=>`<span class="tag tag-cyan">${esc(t)}</span>`).join('')}</div>`:''}</div>`).join('')}</div>`;
+    case 'chart':return renderChart(b);
+    case 'code':return `<div class="card"><div class="card-t">${esc(b.title||'调用示例')}<span class="sub">${esc(b.sub||'')}</span></div><div class="code"><button class="cp" onclick="copy(this.parentElement.innerText.replace(/^复制\\s*/,''))">复制</button>${hlCode(b.code)}</div></div>`;
+    case 'kv':return `<div class="card"><div class="card-t">${esc(b.title||'基本信息')}</div><div class="kv">${b.items.map(x=>`<span class="k">${esc(x[0])}</span><span class="v">${x[1]}</span>`).join('')}</div></div>`;
+    case 'alert':return `<div class="alert ${b.level||''}">${b.html||esc(b.text)}</div>`;
+    case 'switches':return `<div class="card"><div class="card-t">${esc(b.title)}</div>${b.items.map(s=>`<div class="setting-row"><div><div class="st">${esc(s.t)}</div><div class="sd">${esc(s.d)}</div></div><div class="switch ${s.on?'on':''}" onclick="${s.action||'toggleSwitch(this)'}"></div></div>`).join('')}</div>`;
+    case 'html':return b.html;
+    case 'custom':return window['widget_'+b.name]?window['widget_'+b.name]():'<div class="empty">组件加载中</div>';
+    default:return '';
+  }
+}).join('')}
+function toggleSwitch(el){el.classList.toggle('on');toast(el.classList.contains('on')?'已开启':'已关闭')}
+function hlCode(s){return esc(s).replace(/(&quot;[^&]*?&quot;)/g,'<span class="str">$1</span>').replace(/\b(POST|GET|Authorization|Bearer|true|false|model|messages|temperature|stream)\b/g,'<span class="kw">$1</span>')}
+
+let TBL_STORE={};
+function renderTable(b){
+  const key=b.key||('t'+Math.random().toString(36).slice(2,8));
+  if(!TBL_STORE[key])TBL_STORE[key]={q:'',filter:'',page:1,rows:b.rows};
+  const st=TBL_STORE[key];if(b.rows)st.rows=b.rows;
+  let rows=st.rows.slice();
+  if(b.search!==false)rows=rows.filter(r=>!st.q||Object.values(r).join(' ').toLowerCase().includes(st.q.toLowerCase()));
+  if(st.filter&&b.filterField)rows=rows.filter(r=>String(r[b.filterField])===st.filter);
+  const ps=b.pageSize||8,tot=Math.max(1,Math.ceil(rows.length/ps));st.page=Math.min(st.page,tot);
+  const slice=rows.slice((st.page-1)*ps,st.page*ps);
+  const opts=b.filterOptions?`<select class="select input-sm" onchange="tblFilter('${key}',this.value)"><option value="">全部${esc(b.filterLabel||'状态')}</option>${b.filterOptions.map(o=>`<option ${st.filter===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`:'';
+  return `<div class="card" style="padding:14px 16px"><div class="tbl-toolbar"><div class="card-t" style="margin:0">${esc(b.title||'')} <span class="sub">共 ${rows.length} 条</span></div><div class="tbl-filters">${opts}${b.search!==false?`<input class="input input-sm" placeholder="${esc(b.searchPlaceholder||'搜索关键字')}" value="${esc(st.q)}" oninput="tblSearch('${key}',this.value)" style="width:170px">`:''}${b.toolbar||''}</div></div>
+  <div class="tbl-wrap"><table class="tbl"><thead><tr>${b.cols.map(c=>`<th style="${c.width?'width:'+c.width:''}">${esc(c.t)}</th>`).join('')}</tr></thead><tbody>
+  ${slice.length?slice.map((r,i)=>`<tr>${b.cols.map(c=>`<td>${cellHtml(c,r,key,(st.page-1)*ps+i)}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${b.cols.length}"><div class="empty">暂无匹配数据</div></td></tr>`}
+  </tbody></table></div>${rows.length>ps?`<div class="pager"><span>第 ${st.page} / ${tot} 页 · 共 ${rows.length} 条</span><div><button class="btn btn-sm" onclick="tblPage('${key}',-1)">上一页</button> <button class="btn btn-sm" onclick="tblPage('${key}',1)">下一页</button></div></div>`:''}</div>`}
+function cellHtml(c,r,key,idx){
+  let v=r[c.k];
+  if(c.tag)v=badge(v);
+  else if(c.tags)v=(Array.isArray(v)?v:[]).map(t=>`<span class="tag tag-cyan" style="margin-right:3px">${esc(t)}</span>`).join('');
+  else if(c.bar)v=`<div style="min-width:80px"><span class="mono">${esc(v)}</span><div class="bar ${c.barColor||''}" style="margin-top:3px"><i style="width:${Math.min(100,Number(c.barMax?v/c.barMax*100:v)||0)}%"></i></div></div>`;
+  else if(c.switch)v=`<div class="switch ${v?'on':''}" onclick="this.classList.toggle('on');toast('状态已更新')"></div>`;
+  else if(c.ops)v=`<div class="ops">${c.ops.map(o=>`<button class="${o.danger?'danger':''}" onclick="${o.fn.replace(/\{i\}/g,idx).replace(/\{row\}/g,JSON.stringify(r).replace(/"/g,'&quot;'))}">${esc(o.t)}</button>`).join('')}</div>`;
+  else if(c.fn)v=c.fn(r);
+  else v=esc(v==null?'-':v);
+  return v;
+}
+function tblSearch(k,v){TBL_STORE[k].q=v;TBL_STORE[k].page=1;renderPage();const el=$(`[oninput="tblSearch('${k}',this.value)"]`);if(el){el.focus();el.setSelectionRange(v.length,v.length)}}
+function tblFilter(k,v){TBL_STORE[k].filter=v;TBL_STORE[k].page=1;renderPage()}
+function tblPage(k,d){TBL_STORE[k].page=(TBL_STORE[k].page||1)+d;renderPage()}
+
+/* SVG Chart renderers (no external dependencies) */
+function renderChart(b){
+  const d=b.data||[],type=b.type||'bar',w=560,h=b.height||175,pad={l:38,r:14,t:14,b:26};
+  const max=Math.max(...d.map(x=>x.v),1)*1.15,iw=w-pad.l-pad.r,ih=h-pad.t-pad.b;
+  let svg='';
+  if(type==='line'){
+    const pts=d.map((x,i)=>[pad.l+(d.length===1?iw/2:i*iw/(d.length-1)),pad.t+ih-x.v/max*ih]);
+    const path=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+    const area=path+` L${pts[pts.length-1][0].toFixed(1)} ${pad.t+ih} L${pts[0][0].toFixed(1)} ${pad.t+ih} Z`;
+    svg=`<defs><linearGradient id="g-${b.id||'c'}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00cada" stop-opacity=".32"/><stop offset="100%" stop-color="#00a2f4" stop-opacity="0"/></linearGradient></defs>
+    <path d="${area}" fill="url(#g-${b.id||'c'})"/><path d="${path}" fill="none" stroke="#00a2f4" stroke-width="2.5" stroke-linejoin="round"/>
+    ${pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#fff" stroke="#00a2f4" stroke-width="2"><title>${esc(d[i].k)}: ${d[i].v}</title></circle>`).join('')}`;
+  }else if(type==='donut'){
+    const cx=140,cy=h/2,R=62,r=38;let a=-Math.PI/2;const tot=d.reduce((s,x)=>s+x.v,0)||1;
+    const colors=['#00cada','#00a2f4','#337dff','#7b61ff','#faad14','#14b038','#f04134'];
+    svg=d.map((x,i)=>{const ang=x.v/tot*Math.PI*2,a2=a+ang;const lg=ang>Math.PI?1:0;const p=(rad,t)=>[cx+rad*Math.cos(t),cy+rad*Math.sin(t)];const [x1,y1]=p(R,a),[x2,y2]=p(R,a2),[x3,y3]=p(r,a2),[x4,y4]=p(r,a);a=a2;
+      return `<path d="M${x1} ${y1} A${R} ${R} 0 ${lg} 1 ${x2} ${y2} L${x3} ${y3} A${r} ${r} 0 ${lg} 0 ${x4} ${y4} Z" fill="${colors[i%colors.length]}"><title>${esc(x.k)}: ${x.v}</title></path>`}).join('');
+    return `<div class="card"><div class="card-t">${esc(b.title||'')}<span class="sub">${esc(b.sub||'')}</span></div><div style="display:flex;align-items:center;gap:26px;flex-wrap:wrap"><svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${svg}<text x="${cx}" y="${cy-2}" text-anchor="middle" font-size="19" font-weight="700" fill="#00141a">${tot.toLocaleString()}</text><text x="${cx}" y="${cy+15}" text-anchor="middle" font-size="10" fill="#7c8d99">${esc(b.unit||'总量')}</text></svg><div>${d.map((x,i)=>`<div style="display:flex;align-items:center;gap:7px;margin:6px 0;font-size:12px"><i style="width:9px;height:9px;border-radius:2px;background:${colors[i%colors.length]}"></i><span style="min-width:90px">${esc(x.k)}</span><b>${x.v}</b> <span class="muted">(${Math.round(x.v/tot*100)}%)</span></div>`).join('')}</div></div></div>`;
+  }else{
+    const bw=Math.min(46,iw/d.length*.58);
+    svg=d.map((x,i)=>{const cx=pad.l+(i+.5)*iw/d.length,bh=x.v/max*ih,y=pad.t+ih-bh;
+      return `<rect x="${cx-bw/2}" y="${y}" width="${bw}" height="${bh}" rx="3" fill="url(#gb-${b.id||'c'})"><title>${esc(x.k)}: ${x.v}</title></rect><text x="${cx}" y="${y-4}" text-anchor="middle" font-size="10" fill="#5b7282">${x.v}</text>`}).join('');
+    svg=`<defs><linearGradient id="gb-${b.id||'c'}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00cada"/><stop offset="100%" stop-color="#00a2f4"/></linearGradient></defs>`+svg;
+  }
+  if(type!=='donut'){
+    [0,.25,.5,.75,1].forEach(t=>{const y=pad.t+ih-t*ih;svg+=`<line x1="${pad.l}" y1="${y}" x2="${w-pad.r}" y2="${y}" stroke="#edf2f7" stroke-dasharray="3 3"/><text x="${pad.l-6}" y="${y+3}" text-anchor="end" font-size="10" fill="#9aaab7">${Math.round(max*t)}</text>`});
+    svg+=d.map((x,i)=>`<text x="${pad.l+(i+.5)*iw/d.length}" y="${h-7}" text-anchor="middle" font-size="10" fill="#6c7f8e">${esc(x.k)}</text>`).join('');
+  }
+  return `<div class="card"><div class="card-t">${esc(b.title||'')}<span class="sub">${esc(b.sub||'')}</span></div><div style="overflow:auto"><svg width="100%" viewBox="0 0 ${w} ${h}" style="min-width:${type==='line'?460:340}px">${svg}</svg></div></div>`;
+}
+/* ============ Interactive Widgets ============ */
+function svgDiagram(kind){
+  if(kind==='gateway'){
+    return `<div class="arch"><svg viewBox="0 0 900 240" width="100%" style="min-width:680px">
+      <defs><linearGradient id="ag" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#00cada"/><stop offset="100%" stop-color="#00a2f4"/></linearGradient><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#00a2f4"/></marker></defs>
+      <rect x="10" y="75" width="130" height="72" rx="8" fill="#fff" stroke="#cde6f0"/><text x="75" y="104" text-anchor="middle" font-size="13" font-weight="700" fill="#00141a">应用 / 智能体</text><text x="75" y="124" text-anchor="middle" font-size="10" fill="#7b8d9a">开发者 · 业务系统</text>
+      <line x1="140" y1="111" x2="188" y2="111" stroke="#00a2f4" stroke-width="2" marker-end="url(#ar)"/>
+      <rect x="192" y="46" width="200" height="130" rx="10" fill="url(#ag)" opacity=".12" stroke="#00cada" stroke-width="1.5"/><text x="292" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#007b9d">统一接入网关</text>
+      <rect x="208" y="82" width="168" height="26" rx="4" fill="#fff" stroke="#cde6f0"/><text x="292" y="99" text-anchor="middle" font-size="11">身份认证 · API Key 校验</text>
+      <rect x="208" y="114" width="168" height="26" rx="4" fill="#fff" stroke="#cde6f0"/><text x="292" y="131" text-anchor="middle" font-size="11">协议适配 · 限流 · 路由</text>
+      <rect x="208" y="146" width="168" height="22" rx="4" fill="#fff" stroke="#cde6f0"/><text x="292" y="161" text-anchor="middle" font-size="10.5">计量记录 · 内容安全</text>
+      <line x1="392" y1="111" x2="440" y2="111" stroke="#00a2f4" stroke-width="2" marker-end="url(#ar)"/>
+      <rect x="444" y="46" width="185" height="130" rx="8" fill="#fff" stroke="#cde6f0"/><text x="536" y="70" text-anchor="middle" font-size="13" font-weight="700">调度与路由中枢</text>
+      <rect x="458" y="82" width="157" height="24" rx="4" fill="#eaf8fb"/><text x="536" y="98" text-anchor="middle" font-size="10.5">一级路由：意图识别</text>
+      <rect x="458" y="112" width="157" height="24" rx="4" fill="#eaf8fb"/><text x="536" y="128" text-anchor="middle" font-size="10.5">二级路由：模型选择</text>
+      <rect x="458" y="142" width="157" height="24" rx="4" fill="#eaf8fb"/><text x="536" y="158" text-anchor="middle" font-size="10.5">故障转移 · 均衡负载</text>
+      <line x1="629" y1="111" x2="675" y2="111" stroke="#00a2f4" stroke-width="2" marker-end="url(#ar)"/>
+      <rect x="679" y="26" width="210" height="52" rx="7" fill="#fff" stroke="#cde6f0"/><text x="784" y="49" text-anchor="middle" font-size="12" font-weight="600">自研模型</text><text x="784" y="66" text-anchor="middle" font-size="10" fill="#7b8d9a">文本 · 多模态 · 语音</text>
+      <rect x="679" y="86" width="210" height="52" rx="7" fill="#fff" stroke="#cde6f0"/><text x="784" y="109" text-anchor="middle" font-size="12" font-weight="600">生态伙伴模型服务</text><text x="784" y="126" text-anchor="middle" font-size="10" fill="#7b8d9a">火山协议 / 磐智 / 开放协议</text>
+      <rect x="679" y="146" width="210" height="52" rx="7" fill="#fff" stroke="#cde6f0"/><text x="784" y="169" text-anchor="middle" font-size="12" font-weight="600">MCP 工具 / A2A 智能体</text><text x="784" y="186" text-anchor="middle" font-size="10" fill="#7b8d9a">OCR · ASR · 业务工具</text>
+    </svg></div>`;
+  }
+  if(kind==='control-data'){
+    return `<div class="arch"><svg viewBox="0 0 900 270" width="100%" style="min-width:680px">
+      <defs><marker id="ar2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#00a2f4"/></marker></defs>
+      <rect x="12" y="14" width="876" height="104" rx="9" fill="#eef8fc" stroke="#b8e5f2" stroke-dasharray="5 3"/><text x="28" y="36" font-size="12" font-weight="700" fill="#007b9d">控制面 · 中心云池（全局策略与经营）</text>
+      <rect x="28" y="48" width="158" height="54" rx="6" fill="#fff" stroke="#cde6f0"/><text x="107" y="72" text-anchor="middle" font-size="11.5" font-weight="600">账号与密钥管理</text><text x="107" y="89" text-anchor="middle" font-size="9.5" fill="#7b8d9a">routing-policy-service</text>
+      <rect x="200" y="48" width="158" height="54" rx="6" fill="#fff" stroke="#cde6f0"/><text x="279" y="72" text-anchor="middle" font-size="11.5" font-weight="600">全局路由策略中控</text><text x="279" y="89" text-anchor="middle" font-size="9.5" fill="#7b8d9a">权重 · 黑白名单</text>
+      <rect x="372" y="48" width="158" height="54" rx="6" fill="#fff" stroke="#cde6f0"/><text x="451" y="72" text-anchor="middle" font-size="11.5" font-weight="600">计量计费与对账</text><text x="451" y="89" text-anchor="middle" font-size="9.5" fill="#7b8d9a">billing-service</text>
+      <rect x="544" y="48" width="158" height="54" rx="6" fill="#fff" stroke="#cde6f0"/><text x="623" y="72" text-anchor="middle" font-size="11.5" font-weight="600">全局监控与审计</text><text x="623" y="89" text-anchor="middle" font-size="9.5" fill="#7b8d9a">metrics / ops-audit</text>
+      <rect x="716" y="48" width="154" height="54" rx="6" fill="#fff" stroke="#cde6f0"/><text x="793" y="72" text-anchor="middle" font-size="11.5" font-weight="600">资源与供应商管理</text><text x="793" y="89" text-anchor="middle" font-size="9.5" fill="#7b8d9a">account-resource</text>
+      <line x1="450" y1="118" x2="450" y2="152" stroke="#00a2f4" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#ar2)"/><text x="462" y="138" font-size="10" fill="#007b9d">异步同步：模型权重表 / 密钥校验规则 / 策略下发</text>
+      <rect x="12" y="154" width="876" height="104" rx="9" fill="#f2fbfd" stroke="#b8e5f2"/><text x="28" y="176" font-size="12" font-weight="700" fill="#007b9d">数据面 · 全国分布式边缘节点（就近接入，业务主链路零阻塞）</text>
+      <rect x="28" y="188" width="150" height="56" rx="6" fill="#fff" stroke="#cde6f0"/><text x="103" y="211" text-anchor="middle" font-size="11.5" font-weight="600">边缘安全拦截</text><text x="103" y="228" text-anchor="middle" font-size="9.5" fill="#7b8d9a">无状态鉴权 · IP风控</text>
+      <rect x="192" y="188" width="155" height="56" rx="6" fill="#fff" stroke="#cde6f0"/><text x="269" y="211" text-anchor="middle" font-size="11.5" font-weight="600">边缘智能路由引擎</text><text x="269" y="228" text-anchor="middle" font-size="9.5" fill="#7b8d9a">毫秒级查表 · 合规阻断</text>
+      <rect x="361" y="188" width="155" height="56" rx="6" fill="#fff" stroke="#cde6f0"/><text x="438" y="211" text-anchor="middle" font-size="11.5" font-weight="600">协议转换与流式穿透</text><text x="438" y="228" text-anchor="middle" font-size="9.5" fill="#7b8d9a">长连接池 · SSE Zero-buffer</text>
+      <rect x="530" y="188" width="155" height="56" rx="6" fill="#fff" stroke="#cde6f0"/><text x="607" y="211" text-anchor="middle" font-size="11.5" font-weight="600">边缘断路器与自愈</text><text x="607" y="228" text-anchor="middle" font-size="9.5" fill="#7b8d9a">无缝重试 · 故障转移</text>
+      <rect x="699" y="188" width="171" height="56" rx="6" fill="#fff" stroke="#cde6f0"/><text x="784" y="211" text-anchor="middle" font-size="11.5" font-weight="600">度量计费与语义缓存</text><text x="784" y="228" text-anchor="middle" font-size="9.5" fill="#7b8d9a">Token估算 · 请求去重</text>
+    </svg></div>`;
+  }
+  if(kind==='a2a-flow'){
+    return `<div class="arch"><svg viewBox="0 0 900 190" width="100%" style="min-width:700px">
+      <defs><marker id="ar3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#00a2f4"/></marker></defs>
+      ${[['虫情监测智能体','发现蚜虫聚集\n虫口密度数据'],['植保决策智能体','结合生育期与气象\n生成精准施药方案'],['无人机作业智能体','接收执行指令\n完成喷洒作业'],['效果评估智能体','虫情减退数据反馈\n闭环优化']].map((x,i)=>{
+        const X=18+i*220;return `<rect x="${X}" y="45" width="176" height="82" rx="8" fill="#fff" stroke="${i===1?'#00cada':'#cde6f0'}" stroke-width="${i===1?2:1}"/><rect x="${X}" y="45" width="176" height="26" rx="8" fill="${i===1?'#e6f9fc':'#f2f8fb'}"/><text x="${X+88}" y="63" text-anchor="middle" font-size="11.5" font-weight="700" fill="#00141a">${x[0]}</text><text x="${X+88}" y="94" text-anchor="middle" font-size="10.5" fill="#5f7482">${x[1].split('\n')[0]}</text><text x="${X+88}" y="110" text-anchor="middle" font-size="10.5" fill="#5f7482">${x[1].split('\n')[1]}</text>${i<3?`<line x1="${X+178}" y1="86" x2="${X+216}" y2="86" stroke="#00a2f4" stroke-width="2" marker-end="url(#ar3)"/>`:''}`}).join('')}
+      <path d="M 796 138 C 796 172, 106 172, 106 132" fill="none" stroke="#7b61ff" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#ar3)"/><text x="450" y="168" text-anchor="middle" font-size="10.5" fill="#6b4ce6">A2A 结构化消息反馈 · 闭环优化</text>
+      <rect x="308" y="8" width="176" height="26" rx="13" fill="#f1edff" stroke="#d9ceff"/><text x="396" y="25" text-anchor="middle" font-size="10.5" fill="#6b4ce6">气象智能体 · 未来3天温湿度预测</text>
+    </svg></div>`;
+  }
+  if(kind==='synergy'){
+    return `<div class="arch"><svg viewBox="0 0 880 230" width="100%" style="min-width:660px">
+      <defs><marker id="ar4" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#00a2f4"/></marker></defs>
+      <rect x="16" y="80" width="150" height="66" rx="8" fill="#fff" stroke="#cde6f0"/><text x="91" y="106" text-anchor="middle" font-size="12" font-weight="700">A2A Client</text><text x="91" y="125" text-anchor="middle" font-size="10" fill="#7b8d9a">客户端智能体</text>
+      <line x1="166" y1="113" x2="215" y2="113" stroke="#7b61ff" stroke-width="2" marker-end="url(#ar4)"/><text x="190" y="101" text-anchor="middle" font-size="9.5" fill="#6b4ce6">A2A 任务</text>
+      <rect x="219" y="55" width="200" height="116" rx="9" fill="#f6f3ff" stroke="#d9ceff" stroke-width="1.5"/><text x="319" y="80" text-anchor="middle" font-size="12.5" font-weight="700" fill="#5940c7">A2A Server（远端智能体）</text><text x="319" y="100" text-anchor="middle" font-size="10" fill="#7b6ac0">AgentCard 能力发现 · 任务状态管理</text><rect x="235" y="114" width="168" height="40" rx="5" fill="#fff" stroke="#e2d9ff"/><text x="319" y="139" text-anchor="middle" font-size="10.5">内部任务规划与执行</text>
+      <line x1="419" y1="134" x2="468" y2="134" stroke="#00a2f4" stroke-width="2" marker-end="url(#ar4)"/><text x="444" y="122" text-anchor="middle" font-size="9.5" fill="#007b9d">MCP 调用</text>
+      <rect x="472" y="26" width="390" height="178" rx="9" fill="#eef9fc" stroke="#b8e5f2"/><text x="667" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#007b9d">MCP 兼容原子能力资源</text>
+      ${[['工具 / API','土壤墒情查询、气象数据接口'],['数据源','农田地块库、传感器时序库'],['小模型','OCR 识别、ASR、TTS'],['无状态能力暴露','A2A Server 部分能力以 MCP 形式对外']].map((x,i)=>{const X=488+(i%2)*184,Y=64+Math.floor(i/2)*64;return `<rect x="${X}" y="${Y}" width="172" height="52" rx="6" fill="#fff" stroke="#cde6f0"/><text x="${X+86}" y="${Y+22}" text-anchor="middle" font-size="11" font-weight="600">${x[0]}</text><text x="${X+86}" y="${Y+39}" text-anchor="middle" font-size="9.5" fill="#7b8d9a">${x[1]}</text>`}).join('')}
+      <rect x="240" y="196" width="400" height="24" rx="12" fill="#00141a"/><text x="440" y="212" text-anchor="middle" font-size="10.5" fill="#7ce9f7">统一通信底座：HTTP · JSON-RPC · TENSOR · MESSAGE · SSE · 统一封装与计量</text>
+    </svg></div>`;
+  }
+  return '';
+}
+
+/* ---- 模型广场 / 详情 / 对比 / 试用 ---- */
+let plaza={q:'',modality:'',vendor:'',status:'',sort:'score'};
+function widget_modelPlaza(){
+  let rows=MODELS.filter(m=>(!plaza.q||(m.id+m.name+m.tags.join('')).toLowerCase().includes(plaza.q.toLowerCase()))&&(!plaza.modality||m.type===plaza.modality)&&(!plaza.vendor||m.vendor===plaza.vendor)&&(!plaza.status||m.status===plaza.status));
+  rows=rows.sort((a,b)=>plaza.sort==='ttft'?a.ttft-b.ttft:plaza.sort==='price'?a.score-b.score:b.score-a.score);
+  const types=[...new Set(MODELS.map(m=>m.type))],vendors=[...new Set(MODELS.map(m=>m.vendor))];
+  return `<div class="card">
+    <div class="tbl-toolbar">
+      <div class="card-t" style="margin:0">模型服务广场 <span class="sub">统一发现 · 筛选 · 在线试用</span></div>
+      <div class="tbl-filters">
+        <input class="input input-sm" placeholder="搜索模型ID / 名称 / 标签" value="${esc(plaza.q)}" oninput="plazaSet('q',this.value)" style="width:190px">
+        <select class="select input-sm" onchange="plazaSet('modality',this.value)"><option value="">全部类型</option>${types.map(t=>`<option ${plaza.modality===t?'selected':''}>${t}</option>`).join('')}</select>
+        <select class="select input-sm" onchange="plazaSet('vendor',this.value)"><option value="">全部供应商</option>${vendors.map(t=>`<option ${plaza.vendor===t?'selected':''}>${t}</option>`).join('')}</select>
+        <select class="select input-sm" onchange="plazaSet('status',this.value)"><option value="">全部状态</option>${['公开上线','灰度','即将下线','下线'].map(t=>`<option ${plaza.status===t?'selected':''}>${t}</option>`).join('')}</select>
+        <select class="select input-sm" onchange="plazaSet('sort',this.value)"><option value="score" ${plaza.sort==='score'?'selected':''}>按综合评分</option><option value="ttft" ${plaza.sort==='ttft'?'selected':''}>按首Token延迟</option><option value="price" ${plaza.sort==='price'?'selected':''}>按性价比</option></select>
+      </div>
+    </div>
+    <div class="grid g3">${rows.map(m=>`<div class="cmp-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><div style="font-weight:700;font-size:13.5px;color:var(--navy)">${esc(m.name)}</div><div class="mono muted" style="margin-top:2px">${m.id}</div></div>${badge(m.status)}</div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin:9px 0"><span class="tag tag-blue">${m.type}</span><span class="tag tag-cyan">${m.modality}</span><span class="tag tag-gray">上下文 ${m.ctx}</span></div>
+      <div style="font-size:11.5px;color:var(--ink2);min-height:34px">${esc(m.desc)}</div>
+      <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line2)"><span>TTFT <b>${m.ttft}ms</b></span><span>吞吐 <b>${m.tps} t/s</b></span><span>评分 <b style="color:var(--brand)">${m.score}</b></span></div>
+      <div style="display:flex;gap:6px;margin-top:10px"><button class="btn btn-sm btn-primary" onclick="showModelDetail('${m.id}')">详情 / 上线试用</button></div>
+    </div>`).join('')||'<div class="empty">无匹配模型</div>'}</div>`;
+}
+function plazaSet(k,v){plaza[k]=v;renderPage()}
+function showModelDetail(id){
+  const m=MODELS.find(x=>x.id===id);if(!m)return;STATE.selectedModel=id;
+  const body=`<div class="tabs" style="margin-bottom:12px">${['基础信息 & 供应商','监控信息','代码示例','在线试用'].map((t,i)=>`<div class="tab ${i===0?'active':''}" onclick="$$('.tab',this.parentElement).forEach(x=>x.classList.remove('active'));this.classList.add('active');$$('#dBody .dtab').forEach((x,j)=>x.style.display=j===${i?'block':'none'})">${t}</div>`).join('')}</div>
+  <div class="dtab"><div class="kv"><span class="k">模型名称</span><span class="v bold">${m.name}</span><span class="k">模型 ID</span><span class="v mono">${m.id}</span><span class="k">供应商</span><span class="v">${m.vendor}</span><span class="k">能力类型</span><span class="v">${m.type} · 输入/输出模态：${m.modality}</span><span class="k">上下文长度</span><span class="v">${m.ctx}</span><span class="k">状态</span><span class="v">${badge(m.status)}</span><span class="k">数据政策</span><span class="v">${m.zdr?'<span class="tag tag-green">零数据留存（ZDR）</span>':'<span class="tag tag-orange">按供应商数据政策</span>'}</span><span class="k">标签</span><span class="v">${m.tags.map(t=>`<span class="tag tag-cyan" style="margin-right:4px">${t}</span>`).join('')}</span><span class="k">供应商信息</span><span class="v">支持参数配置、性能监控、隐私政策与服务条款，${m.zdr?'不保留任何请求数据':'按供应商隐私政策存储'}</span><span class="k">调用量统计</span><span class="v">今日调用 <b>${(m.score*137).toLocaleString()}</b> 次 · 消耗 Token <b>${(m.score*2.4).toFixed(1)}</b> 万</span></div></div>
+  <div class="dtab" style="display:none">${renderChart({title:'近 7 日性能监控',sub:'首Token延迟(ms) / 吞吐量',type:'line',data:[{k:'周一',v:m.ttft},{k:'周二',v:m.ttft+12},{k:'周三',v:m.ttft-8},{k:'周四',v:m.ttft+20},{k:'周五',v:m.ttft-4},{k:'周六',v:m.ttft+6},{k:'周日',v:m.ttft}]})}
+  <div class="grid g3" style="margin-top:10px"><div class="stat"><div class="k">TTFT</div><div class="v">${m.ttft}<small>ms</small></div></div><div class="stat"><div class="k">吞吐量</div><div class="v">${m.tps}<small>t/s</small></div></div><div class="stat"><div class="k">可用性</div><div class="v">${m.uptime}<small>%</small></div></div></div></div>
+  <div class="dtab" style="display:none"><div class="card-t">Python 调用代码示例 <button class="btn btn-sm" onclick="copy($('#mCode').innerText.replace(/^复制\\s*/,''))" style="font-size:11px">复制示例</button></div>
+  <div class="code" id="mCode"><button class="cp" onclick="copy(this.parentElement.innerText.replace(/^复制\\s*/,''))">复制</button>${hlCode(`from openai import OpenAI\nclient = OpenAI(\n  base_url="http://moma.hq.cmcc/largemodel/llmstudio/v1",\n  api_key="YOUR_API_KEY"\n)\nresp = client.chat.completions.create(\n  model="${m.id}",\n  messages=[{"role":"user","content":"水稻叶片发黄应如何追肥？"}],\n  temperature=0.3, stream=True\n)\nfor chunk in resp:\n    print(chunk.choices[0].delta.content or "", end="")`)}</div></div>
+  <div class="dtab" style="display:none">${widget_playground(m.id)}</div>`;
+  openDrawer('模型详情 · '+m.name,body,`<button class="btn" onclick="closeDrawer()">关闭</button><button class="btn btn-primary" onclick="closeDrawer();go('api-auth',{tab:0})">申请调用权限</button>`);
+}
+function widget_playground(defaultModel){
+  const opts=MODELS.map(m=>`<option ${m.id===(defaultModel||'moma-agri-72b')?'selected':''} value="${m.id}">${m.name}</option>`).join('');
+  return `<div class="pg" id="playground">
+    <div class="pg-left"><div class="side-label">对话历史</div><div class="hist-item active">新会话 · 农技咨询</div><div class="hist-item">水稻病虫害诊断</div><div class="hist-item">温室番茄水肥方案</div><div class="divider"></div><div class="side-label">模型</div><select class="select input-sm" id="pgModel" style="width:100%">${opts}</select>
+      <div class="side-label" style="margin-top:12px">调用偏好预设</div><select class="select input-sm" style="width:100%"><option>均衡（默认）</option><option>成本优先</option><option>效果优先</option><option>指定供应商</option></select>
+      <div class="setting-row" style="margin-top:10px"><div><div class="st">流式输出</div></div><div class="switch on" onclick="toggleSwitch(this)"></div></div></div>
+    <div class="pg-mid"><div class="pg-top"><b id="pgTitle" style="font-size:13px">模型在线试用 · 不进行数据留存</b><span class="tag tag-green"><i class="dot"></i>零数据留存</span><span class="muted small" id="pgUsage">输入 0 · 输出 0 Token</span></div>
+      <div class="pg-chat" id="pgChat"><div class="msg"><div class="m-av">九</div><div class="m-bd">您好，我是 MoMA 农业大模型助手。可以咨询农作物种植、病虫害防治、水肥管理等问题，或上传作物图像进行诊断。<br><span class="muted small">示例：水稻叶尖发黄并出现褐色斑点，可能是什么病害？如何防治？</span></div></div></div>
+      <div class="pg-in"><textarea class="textarea" id="pgInput" rows="2" placeholder="输入农技问题，Ctrl+Enter 发送…" onkeydown="if(event.ctrlKey&&event.key==='Enter')pgSend()"></textarea><button class="btn btn-primary" onclick="pgSend()">发送</button></div></div>
+    <div class="pg-right"><div class="side-label">推理参数</div>
+      <div class="field"><label>temperature <span class="mono" id="tempV">0.3</span></label><input type="range" min="0" max="1" step="0.1" value="0.3" style="width:100%" oninput="$('#tempV').textContent=this.value"></div>
+      <div class="field"><label>最大输出 Token</label><input class="input input-sm" value="1024" style="width:100%"></div>
+      <div class="field"><label>路由策略</label><select class="select input-sm" style="width:100%"><option>均衡</option><option>效果优先</option><option>成本优先</option></select></div>
+      <div class="divider"></div><div class="side-label">调用信息</div><div class="kv" style="grid-template-columns:64px 1fr;font-size:11px"><span class="k">请求ID</span><span class="v mono">req_8f3a21c9</span><span class="k">计量</span><span class="v">按 Token 正常计量</span><span class="k">缓存</span><span class="v">接口调用缓存已开启</span></div>
+    </div></div>`;
+}
+function pgSend(){
+  const inp=$('#pgInput'),chat=$('#pgChat');if(!inp||!inp.value.trim())return;
+  const q=inp.value.trim();inp.value='';
+  chat.insertAdjacentHTML('beforeend',`<div class="msg user"><div class="m-av">我</div><div class="m-bd">${esc(q)}</div></div>`);
+  const div=document.createElement('div');div.className='msg';div.innerHTML='<div class="m-av">九</div><div class="m-bd"><span class="muted">正在调度模型并生成…</span></div>';chat.appendChild(div);chat.scrollTop=chat.scrollHeight;
+  const model=$('#pgModel')?.value||'moma-agri-72b';
+  const ans=`根据农业大模型（${model}）的农技知识库分析：\n\n1. **初步判断**：叶片发黄伴褐色斑点常见于水稻纹枯病或稻瘟病，也可能与氮钾肥失衡有关，建议结合田间湿度与病斑形态进一步确认。\n2. **处置建议**：及时排干田间积水、降低群体湿度；按当地植保部门指导选用登记药剂，并配合叶面补钾。\n3. **进一步诊断**：可上传叶片近景图，调用「多模态病虫害识别」获取图像诊断结果。\n\n> 本内容为原型演示模拟响应，非正式农技处方。`;
+  let i=0;setTimeout(()=>{const t=setInterval(()=>{i+=8;div.querySelector('.m-bd').textContent=ans.slice(0,i);chat.scrollTop=chat.scrollHeight;if(i>=ans.length){clearInterval(t);$('#pgUsage').textContent='输入 32 · 输出 '+ans.length+' Token'}},22)},350);
+}
+
+/* ---- 调用密钥管理 ---- */
+function widget_apiKeys(){
+  return `<div class="card"><div class="tbl-toolbar"><div class="card-t" style="margin:0">调用密钥列表 <span class="sub">创建后仅完整展示一次，此后脱敏呈现</span></div><button class="btn btn-primary btn-sm" onclick="createKeyModal()">+ 新建调用密钥</button></div>
+  <div class="tbl-wrap"><table class="tbl"><thead><tr><th>密钥 ID</th><th>名称</th><th>绑定应用</th><th>范围（模型/供应商）</th><th>用量限制</th><th>状态</th><th>最近调用</th><th>操作</th></tr></thead><tbody>
+  ${STATE.apiKeys.map((k,i)=>`<tr><td class="mono">${k.id}</td><td class="bold">${esc(k.name)}</td><td>${esc(k.owner)}</td><td>${esc(k.scope)}</td><td>${esc(k.limit)}</td><td>${badge(k.status)}</td><td>${k.last}</td><td><div class="ops"><button onclick="toast('密钥配置编辑已打开')">设置</button><button onclick="toggleKey(${i})">${k.status==='启用'?'停用':'启用'}</button><button class="danger" onclick="STATE.apiKeys.splice(${i},1);renderPage();toast('已删除密钥')">删除</button></div></td></tr>`).join('')}
+  </tbody></table></div></div>`;
+}
+function toggleKey(i){STATE.apiKeys[i].status=STATE.apiKeys[i].status==='启用'?'停用':'启用';renderPage();toast('密钥状态已更新为 '+STATE.apiKeys[i].status)}
+function createKeyModal(){
+  openModal('新建调用密钥',`<div class="field"><label>密钥名称<span class="req">*</span></label><input class="input" id="nkName" value="农技问答服务密钥" style="width:100%"></div>
+  <div class="field"><label>可调用模型范围</label><div>${['全部公开模型','农业大模型 72B','多模态病虫害识别','灰度模型'].map((t,i)=>`<label style="display:inline-flex;align-items:center;gap:4px;margin-right:14px;font-weight:400"><input type="checkbox" ${i===0?'checked':''}>${t}</label>`).join('')}</div></div>
+  <div class="field"><label>供应商范围</label><select class="select" style="width:100%"><option>全部可信供应商（零数据留存）</option><option>仅中国移动</option><option>自定义白名单</option></select></div>
+  <div class="field"><label>用量限制</label><select class="select" style="width:100%"><option>100万 Token / 日</option><option>10万 Token / 日</option><option>500万 Token / 日</option></select></div>
+  <div class="alert">密钥仅完整展示一次，请妥善保存并配置到环境变量，避免写入代码。</div>`,
+  `<button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveNewKey()">创建密钥</button>`);
+}
+function saveNewKey(){
+  const name=$('#nkName').value.trim()||'新调用密钥';
+  const key='sk-moma-'+Math.random().toString(36).slice(2,18);
+  STATE.apiKeys.unshift({id:key.slice(0,13)+'…',name,scope:'全部公开模型',limit:'100万 Token/日',status:'启用',created:'今天',last:'尚未调用',owner:'当前应用'});
+  closeModal();renderPage();toast('密钥创建成功');
+  openModal('密钥创建成功 · 请立即保存',`<div class="alert warn">该密钥仅本次完整展示，关闭后无法再次查看完整内容。</div><div class="code">${key}</div><div style="margin-top:10px"><button class="btn btn-sm" onclick="copy('${key}')">复制密钥</button></div>`,'<button class="btn btn-primary" onclick="closeModal()">我已保存</button>');
+}
+
+/* ---- 路由与偏好设置 ---- */
+function widget_routePref(){
+  const p=STATE.routePref;
+  return `<div class="grid g2">
+  <div class="card"><div class="card-t">模型调用与自动路由设置</div>
+    <div class="field"><label>默认模型（未指定模型时调用，主模型报错时作为兜底）</label><select class="select" style="width:100%" onchange="STATE.routePref.defaultModel=this.value;toast('默认模型已更新')">${MODELS.filter(m=>m.status==='公开上线').map(m=>`<option value="${m.id}" ${p.defaultModel===m.id?'selected':''}>${m.name}</option>`).join('')}</select></div>
+    <div class="field"><label>自动路由规则（二级路由排序方式）</label><div>${['均衡','成本优先','效果优先'].map(t=>`<label style="display:inline-flex;gap:4px;align-items:center;margin-right:16px;font-weight:400"><input type="radio" name="rMode" ${p.mode===t?'checked':''} onchange="STATE.routePref.mode='${t}'">${t}</label>`).join('')}</div></div>
+    <div class="field"><label>供应商路由排序</label><select class="select" style="width:100%" onchange="STATE.routePref.providerSort=this.value"><option ${p.providerSort==='延迟优先'?'selected':''}>延迟优先</option><option ${p.providerSort==='价格优先'?'selected':''}>价格优先</option><option ${p.providerSort==='吞吐优先'?'selected':''}>吞吐优先</option><option ${p.providerSort==='平衡'?'selected':''}>平衡</option></select></div>
+    <div class="setting-row"><div><div class="st">禁用参数覆盖</div><div class="sd">开启后仅使用页面配置，API 传参不生效</div></div><div class="switch" onclick="toggleSwitch(this)"></div></div>
+    <div class="setting-row"><div><div class="st">接口调用缓存</div><div class="sd">完全一致的请求复用历史成功结果，降低延迟与成本</div></div><div class="switch ${p.cache?'on':''}" onclick="STATE.routePref.cache=!STATE.routePref.cache;toggleSwitch(this)"></div></div>
+  </div>
+  <div class="card"><div class="card-t">数据隐私与供应商限制</div>
+    <div class="setting-row"><div><div class="st">仅路由至零数据留存（ZDR）供应商</div><div class="sd">供应商不保留任何请求数据</div></div><div class="switch ${p.zdr?'on':''}" onclick="STATE.routePref.zdr=!STATE.routePref.zdr;toggleSwitch(this)"></div></div>
+    <div class="setting-row"><div><div class="st">仅允许文本蒸馏的模型</div><div class="sd">限制请求只路由到允许策略的供应商</div></div><div class="switch ${p.distill?'on':''}" onclick="STATE.routePref.distill=!STATE.routePref.distill;toggleSwitch(this)"></div></div>
+    <div class="setting-row"><div><div class="st">内容安全审核开关</div><div class="sd">对用户输入与模型输出进行多模态安全审核</div></div><div class="switch on" onclick="toggleSwitch(this)"></div></div>
+    <div class="field" style="margin-top:12px"><label>供应商限制方式</label><select class="select" style="width:100%"><option>白名单（仅允许信任供应商）</option><option>黑名单（忽略指定供应商）</option><option>强制执行白名单</option><option>不限制</option></select></div>
+    <div class="alert">当前可用供应商预览：${SUPPLIER_DATA.filter(s=>!p.zdr||s.zdr==='支持').map(s=>s.name).join('、')}（${p.zdr?'已按 ZDR 政策过滤':'全部'}）</div>
+    <div class="field"><label>偏好预设</label><select class="select" style="width:100%"><option>preset-agri-balanced · 农技咨询均衡</option><option>preset-low-cost · 批量标注成本优先</option><option>preset-high-quality · 病虫害诊断效果优先</option></select></div>
+  </div></div>
+  <div class="card"><div class="card-t">路由决策实时预演 <span class="sub">基于当前偏好与探测指标</span></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input class="input" id="routeInput" value="水稻叶片出现黄斑，如何判断病害并施肥？" style="flex:1;min-width:260px"><button class="btn btn-primary" onclick="simulateRoute()">执行路由预演</button></div>
+    <div id="routeResult" class="small muted" style="margin-top:2px">点击按钮查看一级路由（能力类型）与二级路由（模型选择）的决策结果与评分依据。</div>
+  </div>`;
+}
+function simulateRoute(){
+  const q=$('#routeInput').value||'',p=STATE.routePref;
+  const vision=/图片|图像|叶片|识别|拍照/.test(q)&&/识别|诊断|看图/.test(q);
+  const candidates=MODELS.filter(m=>(!p.zdr||m.zdr)&&m.status==='公开上线');
+  const score=m=>p.mode==='成本优先'?100-m.score*.5+ (m.price.length*2):p.mode==='效果优先'?m.score:m.score*.65+(100-m.ttft/12)*.35;
+  const sorted=candidates.slice().sort((a,b)=>score(b)-score(a));const chosen=sorted[0];
+  $('#routeResult').innerHTML=`<div class="alert" style="margin-top:10px"><b>一级路由</b>：能力类型 = <b>${vision?'多模态模型 / 植保决策智能体':'模型（农业知识问答）'}</b> · 置信度 0.96　｜　<b>二级路由</b>（${p.mode}，供应商按${p.providerSort}）：选中 <b>${chosen.name}</b>（${chosen.id}）<br>
+  <span class="muted">候选评分：${sorted.slice(0,3).map(m=>`${m.id} ${score(m).toFixed(1)}`).join(' · ')}　｜　兜底模型：${p.defaultModel}　｜　故障转移：毫秒级切换备用供应商</span></div>`;
+}
+
+/* ---- 使用统计 / 运营看板 ---- */
+function widget_usageStats(){
+  return `<div class="tbl-toolbar"><div class="card-t" style="margin:0">使用统计与运营看板</div><div class="tbl-filters">
+    <select class="select input-sm" onchange="toast('已切换统计时间范围：'+this.value)"><option>近 7 日</option><option>近 30 日</option><option>近 1 年</option></select>
+    <button class="btn btn-sm" onclick="exportCSV()">导出明细表格</button></div></div>
+  <div class="grid g4" style="margin-bottom:14px"><div class="stat"><div class="k">积分余额</div><div class="v">128,450</div><div class="d"><span class="up">↑ 12.4%</span> 较上周期</div></div><div class="stat"><div class="k">模型调用次数</div><div class="v">2,864,320</div><div class="d"><span class="up">↑ 8.2%</span> 较上周期</div></div><div class="stat"><div class="k">Token 消耗</div><div class="v">18.62<small>亿</small></div><div class="d">输入 12.4亿 · 输出 6.22亿</div></div><div class="stat"><div class="k">生成数量（图/视频）</div><div class="v">42,180</div><div class="d">图片 39,820 · 视频 2,360</div></div></div>
+  ${renderChart({id:'u1',title:'对话总览 · Token 消耗趋势',sub:'按日统计',type:'line',data:[{k:'12-18',v:42},{k:'12-19',v:48},{k:'12-20',v:55},{k:'12-21',v:61},{k:'12-22',v:58},{k:'12-23',v:69},{k:'12-24',v:74}]})}
+  <div class="grid g2">${renderChart({id:'u2',title:'模型调用分布',type:'donut',unit:'万次',data:[{k:'农业大模型72B',v:128},{k:'多模态识别',v:64},{k:'作物长势13B',v:48},{k:'嵌入/重排',v:32},{k:'其他',v:18}]})}
+  ${renderChart({id:'u3',title:'各供应商积分消耗排行',type:'bar',data:[{k:'中国移动',v:86},{k:'农科智算',v:52},{k:'伙伴A',v:31},{k:'伙伴B',v:14}]})}</div>`;
+}
+function exportCSV(){const csv='\ufeff时间,模型ID,调用次数,输入Token,输出Token,积分消耗\n'+MODELS.slice(0,6).map((m,i)=>`2026-12-24,${m.id},${1200+i*317},${(m.score*1000)},${(m.score*420)},${(m.score*1.8).toFixed(1)}`).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='MoMA调用明细.csv';a.click();toast('调用明细已导出')}
+
+/* ---- 供应商快速接入向导 ---- */
+function widget_supplierWizard(){
+  return `<div class="card"><div class="card-t">供应商快速接入 · 三步完成资源池纳管 <span class="sub">开放接口协议兼容，十分钟内完成接入与模型注册</span></div>
+  ${renderStepsHorizontal(['第一步 注册供应商','第二步 管理模型','第三步 注册与绑定模型'])}
+  <div class="alert">标准化接入机制：注册供应商（填写基本信息、隐私政策、积分规则）→ 配置模型端点与调用信息 → 在模型广场绑定并配置计费信息。</div>
+  <div class="grid g3">
+    <div class="fcard"><div class="fc-ic">1</div><h4>模板化配置</h4><p>按开放接口协议 / 火山引擎协议 / 磐智平台预置模板，封装报文结构、字段映射与响应解析规则，仅需填写端点与凭据。</p></div>
+    <div class="fcard"><div class="fc-ic">2</div><h4>自动化验证</h4><p>自动发起连通性探测与标准请求试调用，验证端点可用性与响应合规性，实时显示各环节办理状态。</p></div>
+    <div class="fcard"><div class="fc-ic">3</div><h4>批量接入</h4><p>按批量模板一次提交多模型注册信息，逐项校验与验证并生成结果报告，单项失败不影响其他项上架。</p></div>
+  </div><button class="btn btn-primary" onclick="supplierWizardModal()">启动供应商接入向导</button></div>`;
+}
+function renderStepsHorizontal(arr){return `<div class="steps" style="margin-bottom:10px">${arr.map((t,i)=>`<div class="step ${i<arr.length-1?'done':''}"><div class="s-num">${i+1}</div><div class="s-t">${t}</div></div>`).join('')}</div>`}
+function supplierWizardModal(){
+  openModal('供应商快速接入向导 · 第 1 / 3 步',`<div class="field"><label>供应商名称<span class="req">*</span></label><input class="input" id="swName" placeholder="如：某农业智算服务商" style="width:100%"></div>
+  <div class="field"><label>Provider ID（唯一标识）</label><input class="input" id="swId" placeholder="支持字母、小数点、数字和连字符，40字符以内" style="width:100%"></div>
+  <div class="field"><label>接口协议模板</label><select class="select" id="swProto" style="width:100%"><option>开放接口协议（OpenAI 兼容）</option><option>火山引擎接口协议（视频生成）</option><option>磐智平台适配</option></select></div>
+  <div class="field"><label>隐私政策 / 数据留存</label><select class="select" style="width:100%"><option>零数据留存（ZDR）</option><option>保留 7 天</option><option>保留 30 天</option></select></div>
+  <div class="field"><label>积分规则与联系方式</label><input class="input" placeholder="联系人 / 电话 / 邮箱" style="width:100%"></div>`,
+  `<button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="supplierStep2()">下一步：配置模型端点</button>`);
+}
+function supplierStep2(){
+  const name=$('#swName').value.trim()||'新供应商';
+  openModal('供应商快速接入向导 · 第 2 / 3 步 · '+name,`<div class="field"><label>模型 ID<span class="req">*</span></label><input class="input" id="smId" value="agri-model-v1" style="width:100%"></div>
+  <div class="field"><label>模型类型</label><select class="select" style="width:100%"><option>语言模型</option><option>多模态理解</option><option>图片生成</option><option>视频生成</option><option>语音识别</option></select></div>
+  <div class="field"><label>端点 URL<span class="req">*</span></label><input class="input" id="smUrl" value="https://api.example.com/v1/chat/completions" style="width:100%"></div>
+  <div class="field"><label>API Key / 认证方式</label><input class="input" placeholder="自部署模型可不填" style="width:100%"></div>
+  <div class="field"><label>并发限制</label><input class="input" value="50" style="width:150px"></div>`,
+  `<button class="btn" onclick="supplierWizardModal()">上一步</button><button class="btn btn-primary" onclick="supplierStep3()">下一步：连通性验证与绑定</button>`);
+}
+function supplierStep3(){
+  openModal('供应商快速接入向导 · 第 3 / 3 步 · 自动化验证',`<div id="verifyBox"><div class="setting-row"><span>身份与协议模板匹配</span><span class="tag tag-green">通过 · 42ms</span></div><div class="setting-row"><span>端点连通性探测</span><span class="tag tag-blue">探测中…</span></div><div class="setting-row"><span>标准请求试调用</span><span class="tag tag-gray">等待中</span></div><div class="setting-row"><span>模型广场绑定与计费配置</span><span class="tag tag-gray">等待中</span></div></div>`,
+  `<button class="btn" onclick="closeModal()">稍后处理</button><button class="btn btn-primary" onclick="finishSupplier()">完成接入并上架</button>`);
+  setTimeout(()=>{const b=$('#verifyBox');if(b)b.innerHTML='<div class="alert">自动化验证全部通过，耗时 6.8 秒，已生成批量接入结果报告。</div>'+['身份与协议模板匹配','端点连通性探测','标准请求试调用','模型广场绑定与计费配置'].map(t=>`<div class="setting-row"><span>${t}</span><span class="tag tag-green">通过</span></div>`).join('')},900);
+}
+function finishSupplier(){closeModal();toast('供应商已纳入资源池并同步至模型服务广场');go('ecology',{tab:3})}
+
+/* ---- 四维能力评估 ---- */
+function widget_evalRadar(){
+  const dims=[['技术性能',96,'TTFT 186ms · 端到端 1.2s · 吞吐 68 t/s · 并发承载 200'],['推理效果',94,'对比展示得分 · 排行榜前列 · 农业场景适配度 0.93'],['安全与合规',98,'零数据留存 · 内容安全审核通过率 99.9% · 版权合规'],['服务稳定性',97,'正常运行时间 99.98% · 30秒无重大中断 · 故障恢复 < 200ms']];
+  return `<div class="grid g4" style="margin-bottom:14px">${dims.map(d=>`<div class="stat"><div class="k">${d[0]}</div><div class="v">${d[1]}<small>分</small></div><div class="d"><div class="bar green" style="margin:6px 0"><i style="width:${d[1]}%"></i></div>${d[2].slice(0,26)}…</div></div>`).join('')}</div>
+  <div class="card"><div class="card-t">模型四维评估明细 <button class="btn btn-sm" onclick="toast('已触发即时复评：月度复评 / 重大版本更新 / 服务中断事件')">发起复评</button></div>
+  ${renderTable({key:'evalT',title:'',cols:[{t:'模型',k:'name'},{t:'技术性能',k:'a',bar:true,barMax:100},{t:'推理效果',k:'b',bar:true,barMax:100},{t:'安全与合规',k:'c',bar:true,barMax:100},{t:'稳定性',k:'d',bar:true,barMax:100},{t:'综合评级',k:'grade',tag:true},{t:'准入结论',k:'res'}],
+  rows:MODELS.slice(0,7).map((m,i)=>({name:m.name,a:Math.min(99,90+Math.round(i/2)),b:m.score,c:m.zdr?98:82,d:Math.round(m.uptime),grade:m.score>=90?'A级':m.score>=85?'B级':'C级',res:m.score>=85?'允许上架':'触发下架评审'}))})}</div>`;
+}
+/* ---- MCP 工具接入 ---- */
+const INIT_TOOLS=[
+ {name:'土壤墒情查询工具',url:'mcp://agri.soil/sse',auth:'请求头 Token',skills:['get_soil_moisture','list_plots'],status:'可用',owner:'当前用户',calls:'12,480'},
+ {name:'气象预报工具',url:'mcp://agri.weather/sse',auth:'请求头 Token',skills:['forecast_3d','alert_rainstorm'],status:'可用',owner:'当前用户',calls:'8,920'},
+ {name:'农技知识检索工具',url:'mcp://agri.kb/sse',auth:'请求头 Token',skills:['search_knowledge','get_regulation'],status:'可用',owner:'当前用户',calls:'21,340'},
+ {name:'灌溉阀门控制工具',url:'mcp://agri.irrigation/sse',auth:'请求头 Token',skills:['open_valve','close_valve'],status:'不可用',owner:'当前用户',calls:'0'}
+];
+STATE.mcpTools=INIT_TOOLS.map(x=>({...x}));
+function widget_mcpTools(){
+  return `<div class="card"><div class="tbl-toolbar"><div class="card-t" style="margin:0">MCP 工具接入管理 <span class="sub">工具仅对创建者可见 · 协议握手与能力发现自动化</span></div><button class="btn btn-primary btn-sm" onclick="addMcpToolModal()">+ 新增 MCP 工具</button></div>
+  <div class="tbl-wrap"><table class="tbl"><thead><tr><th>工具名称</th><th>服务地址</th><th>认证方式</th><th>技能列表（能力发现结果）</th><th>状态</th><th>调用次数</th><th>操作</th></tr></thead><tbody>
+  ${STATE.mcpTools.map((t,i)=>`<tr><td class="bold">${esc(t.name)}</td><td class="mono">${esc(t.url)}</td><td>${esc(t.auth)}</td><td>${t.skills.map(s=>`<span class="tag tag-cyan" style="margin-right:3px">${s}</span>`).join('')}</td><td>${badge(t.status)}</td><td>${t.calls}</td><td><div class="ops"><button onclick="mcpRefresh(${i})">刷新状态</button><button onclick="mcpSkills(${i})">技能详情</button><button onclick="mcpToggle(${i})">${t.status==='可用'?'下线':'上线'}</button></div></td></tr>`).join('')}
+  </tbody></table></div></div>`;
+}
+function addMcpToolModal(){
+  openModal('新增 MCP 工具 · 协议握手与能力发现',`<div class="field"><label>工具名称<span class="req">*</span></label><input class="input" id="mtName" value="病虫害图像识别工具" style="width:100%"></div>
+  <div class="field"><label>已部署服务地址<span class="req">*</span></label><input class="input" id="mtUrl" value="mcp://agri.pest-vision/sse" style="width:100%"></div>
+  <div class="field"><label>认证方式</label><select class="select" style="width:100%"><option>请求头方式（Header Token）</option><option>无认证</option></select></div>
+  <div class="field"><label>请求头认证信息</label><input class="input" placeholder="X-API-Key: ****" style="width:100%"></div>
+  <div class="alert">遵循 MCP 官方规范：添加后平台自动发起协议握手与能力发现，以技能列表形式展示原子能力；添加失败时显示错误信息，支持更新后刷新或下线再上线。</div>`,
+  `<button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="doMcpHandshake()">添加并发起能力发现</button>`);
+}
+function doMcpHandshake(){
+  const name=$('#mtName').value.trim(),url=$('#mtUrl').value.trim();
+  if(!name||!url)return toast('请填写工具名称与服务地址','err');
+  STATE.mcpTools.unshift({name,url,auth:'请求头 Token',skills:['detect_pest','classify_leaf','get_treatment'],status:'可用',owner:'当前用户',calls:'0'});
+  closeModal();renderPage();toast('MCP 握手成功，已发现 3 项原子技能');
+}
+function mcpRefresh(i){STATE.mcpTools[i].status='可用';renderPage();toast('已刷新状态：'+STATE.mcpTools[i].name+' 可用')}
+function mcpToggle(i){STATE.mcpTools[i].status=STATE.mcpTools[i].status==='可用'?'不可用':'可用';renderPage();toast('工具状态已更新')}
+function mcpSkills(i){const t=STATE.mcpTools[i];openModal('技能列表 · '+t.name,`<div class="code">${esc(JSON.stringify({tool:t.name,transport:'SSE',protocolVersion:'2025-03-26',skills:t.skills.map(s=>({name:s,inputSchema:{type:'object'},outputSchema:{type:'object'}}))},null,2))}</div>`,'<button class="btn" onclick="closeModal()">关闭</button>')}
+
+/* ---- 意图识别与路由测试 ---- */
+function widget_intentTest(){
+  return `<div class="card"><div class="card-t">意图识别与二级分层路由测试 <span class="sub">一级：能力类型（智能体/模型/工具） · 二级：多模型选择</span></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><input class="input" id="itInput" value="请识别这张水稻叶片照片中的病虫害并给出施药方案" style="flex:1;min-width:280px"><button class="btn btn-primary" onclick="runIntent()">测试路由</button></div>
+  <div id="itOut" class="small muted" style="margin-top:2px">输入农业种植场景请求，查看意图分类、目标能力、备选能力与二级路由模型评分。</div></div>
+  ${renderTable({key:'intentT',title:'意图识别分类配置（支持自定义添加、启停控制）',cols:[{t:'分类名称',k:'code',fn:r=>`<span class="mono bold">${r.code}</span>`},{t:'分类说明',k:'name'},{t:'分类描述',k:'desc'},{t:'目标能力',k:'target'},{t:'备选能力',k:'backup'},{t:'启用',k:'on',switch:true},{t:'操作',ops:[{t:'编辑',fn:"toast('意图分类配置已保存')"}]}],rows:STATE.intentRules})}
+  <button class="btn btn-sm" onclick="addIntentModal()">+ 自定义意图分类</button>`;
+}
+function runIntent(){
+  const q=$('#itInput').value||'',r=STATE.intentRules;
+  const hit=/图片|照片|识别|病害|叶片/.test(q)?r[1]:/土壤|墒情|统计|数据|分析/.test(q)?r[2]:r[0];
+  const chosen=/图片|照片|识别|病害|叶片/.test(q)?'moma-agri-vl':STATE.routePref.mode==='成本优先'?'agri-crop-13b':'moma-agri-72b';
+  const m=MODELS.find(x=>x.id===chosen);
+  $('#itOut').innerHTML=`<div class="alert" style="margin-top:10px"><b>一级路由</b> → 意图分类 <b>${hit.code}（${hit.name}）</b> · 置信度 0.97 · 目标能力：${hit.target} · 备选：${hit.backup}<br>
+  <b>二级路由</b>（${STATE.routePref.mode}）→ 选择模型 <b>${m.name}</b>（评分 ${m.score}，TTFT ${m.ttft}ms，可用供应商 ${SUPPLIER_DATA.filter(s=>!STATE.routePref.zdr||s.zdr==='支持').length} 家）<br>
+  <span class="muted">路由响应时延约 0.610 秒；兜底模型：${STATE.routePref.defaultModel}；决策依据与候选集合已写入路由决策日志。</span></div>`;
+}
+function addIntentModal(){openModal('自定义意图识别分类',`<div class="field"><label>分类名称（仅字母、数字、下划线、连字符）<span class="req">*</span></label><input class="input" id="icCode" placeholder="如：yield_forecast" style="width:100%"></div>
+<div class="field"><label>分类描述（辅助识别模型理解边界）</label><input class="input" id="icDesc" placeholder="如：基于历史长势与气象预测作物产量" style="width:100%"></div>
+<div class="field"><label>目标能力</label><select class="select" style="width:100%"><option>模型 · 农业大模型 72B</option><option>智能体 · 植保决策智能体</option><option>工具 · 土壤墒情查询工具</option><option>其他</option></select></div>
+<div class="field"><label>备选能力</label><select class="select" style="width:100%"><option>模型 · 作物长势分析 13B</option><option>模型 · 多模态病虫害识别</option></select></div>`,
+`<button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveIntent()">保存分类</button>`)}
+function saveIntent(){const c=$('#icCode').value.trim();if(!/^[A-Za-z0-9_-]+$/.test(c))return toast('分类名称只允许字母、数字、下划线和连字符','err');STATE.intentRules.push({code:c,name:$('#icDesc').value||c,desc:$('#icDesc').value||'自定义分类',target:'模型 · 农业大模型 72B',backup:'模型 · 作物长势分析 13B',on:true});closeModal();renderPage();toast('意图分类已新增并即时生效')}
+
+/* ---- 性能保障与故障转移仿真 ---- */
+function widget_failoverSim(){
+  return `<div class="card"><div class="card-t">实时供应商健康度与故障转移演练 <button class="btn btn-sm btn-danger" onclick="simulateFailover()">⚡ 模拟主供应商故障</button></div>
+  <div class="tbl-wrap"><table class="tbl"><thead><tr><th>供应商</th><th>近3天可用性</th><th>30秒重大中断</th><th>TTFT</th><th>吞吐</th><th>均衡负载权重（价格平方反比）</th><th>当前角色</th></tr></thead><tbody>
+  <tr id="foPrimary"><td class="bold">中国移动</td><td>99.98%</td><td><span class="tag tag-green">无</span></td><td>186ms</td><td>68 t/s</td><td>0.56</td><td id="foRole1"><span class="tag tag-green">主供应商</span></td></tr>
+  <tr><td class="bold">农科智算</td><td>99.92%</td><td><span class="tag tag-green">无</span></td><td>142ms</td><td>96 t/s</td><td>0.28</td><td id="foRole2"><span class="tag tag-blue">备用供应商</span></td></tr>
+  <tr><td class="bold">生态伙伴A</td><td>99.80%</td><td><span class="tag tag-green">无</span></td><td>410ms</td><td>28 t/s</td><td>0.16</td><td><span class="tag tag-gray">候选</span></td></tr></tbody></table></div>
+  <div id="foLog" class="small muted" style="margin-top:10px">故障判定依据滑动时间窗口探测结果与真实调用成功率；支持供应商故障毫秒级切换备用供应商、主模型全部宕机时切换备用模型。</div></div>
+  <div class="grid g3"><div class="stat"><div class="k">故障转移时延</div><div class="v">&lt; 200<small>ms</small></div><div class="d">客户端零感知</div></div><div class="stat"><div class="k">就近接入网点</div><div class="v">12<small>个</small></div><div class="d">全国分布式边缘数据面</div></div><div class="stat"><div class="k">实时可用性</div><div class="v">99.97<small>%</small></div><div class="d">过去30秒无重大中断</div></div></div>`;
+}
+function simulateFailover(){
+  $('#foRole1').innerHTML='<span class="tag tag-red">已熔断</span>';$('#foRole2').innerHTML='<span class="tag tag-green">已接管（主）</span>';
+  $('#foLog').innerHTML=`<div class="alert err" style="margin-top:10px"><b>14:32:08.412</b> 探测发现「中国移动」连续 5xx 错误，触发边缘断路器 → <b>14:32:08.588</b> 毫秒级切换备用供应商「农科智算」，切换耗时 176ms，调用方无感知，计量口径合并记录。</div>`;
+  toast('已模拟故障转移：主供应商熔断 → 备用供应商接管');
+  setTimeout(()=>{$('#foRole1').innerHTML='<span class="tag tag-green">观察期恢复</span>';$('#foRole2').innerHTML='<span class="tag tag-blue">备用供应商</span>';$('#foLog').insertAdjacentHTML('beforeend','<div class="small muted">14:32:48 主供应商经过稳定性观察期后逐步恢复承接流量。</div>')},4000);
+}
+
+/* ---- A2A 任务与 Agent 卡片 ---- */
+const AGENTS=[
+ {name:'田间虫情监测智能体',url:'https://agri.example.com/a2a/pest-monitor',ver:'1.0.0',skills:['虫情图像识别','虫口密度统计'],modal:'文本/文件/结构化数据',status:'可用'},
+ {name:'植保决策智能体',url:'https://agri.example.com/a2a/plant-protection',ver:'1.0.0',skills:['施药方案生成','防治阈值判断'],modal:'文本/结构化数据',status:'可用'},
+ {name:'气象预测智能体',url:'https://agri.example.com/a2a/weather',ver:'1.2.0',skills:['未来3天温湿度预测','灾害预警'],modal:'文本/结构化数据',status:'可用'},
+ {name:'无人机喷洒智能体',url:'https://agri.example.com/a2a/drone',ver:'1.0.0',skills:['作业路径规划','喷洒指令下发'],modal:'结构化数据',status:'可用'},
+ {name:'效果评估智能体',url:'https://agri.example.com/a2a/eval',ver:'0.9.0',skills:['虫情减退分析','闭环反馈'],modal:'文本/文件',status:'可用'}
+];
+const A2A_TASKS=[
+ {id:'task-20261224-088',from:'虫情监测智能体',to:'植保决策智能体',type:'结构化数据',status:'已完成',cost:'输入 1,240 / 输出 860 Token',time:'10:24:12'},
+ {id:'task-20261224-089',from:'植保决策智能体',to:'无人机喷洒智能体',type:'结构化数据',status:'执行中',cost:'输入 680 / 输出 320 Token',time:'10:25:03'},
+ {id:'task-20261224-090',from:'气象预测智能体',to:'植保决策智能体',type:'文本',status:'已完成',cost:'输入 420 / 输出 210 Token',time:'10:23:55'},
+ {id:'task-20261224-091',from:'效果评估智能体',to:'虫情监测智能体',type:'文件',status:'已接收',cost:'待统计',time:'10:26:18'}
+];
+function widget_a2aCards(){
+  return `<div class="card"><div class="tbl-toolbar"><div class="card-t" style="margin:0">Agent 卡片 · 能力发现（Capability Discovery） <span class="sub">通过智能体地址获取公开能力描述文件</span></div><button class="btn btn-primary btn-sm" onclick="addAgentModal()">+ 通过地址添加智能体</button></div>
+  <div class="tbl-wrap"><table class="tbl"><thead><tr><th>智能体名称</th><th>服务地址</th><th>版本</th><th>能力声明 / 技能列表</th><th>支持消息类型</th><th>状态</th><th>操作</th></tr></thead><tbody>
+  ${AGENTS.map((a,i)=>`<tr><td class="bold">${a.name}</td><td class="mono">${a.url}</td><td>${a.ver}</td><td>${a.skills.map(s=>`<span class="tag tag-purple" style="margin-right:3px">${s}</span>`).join('')}</td><td>${a.modal}</td><td>${badge(a.status)}</td><td><div class="ops"><button onclick="showAgentCard(${i})">查看 AgentCard</button><button onclick="toast('已重新获取能力描述文件')">刷新能力</button></div></td></tr>`).join('')}
+  </tbody></table></div></div>`;
+}
+function showAgentCard(i){const a=AGENTS[i];openModal('AgentCard.json · '+a.name,`<div class="code">${esc(JSON.stringify({name:a.name,description:a.name+'（农业种植协同能力）',version:a.ver,url:a.url,defaultInputModes:['text/plain','application/json'],defaultOutputModes:['text/plain','application/json'],skills:a.skills.map(s=>({id:s.toLowerCase().replace(/\s/g,'_'),name:s})),capabilities:{streaming:true,pushNotifications:true}},null,2))}</div>`,'<button class="btn" onclick="closeModal()">关闭</button>')}
+function addAgentModal(){openModal('通过地址添加 A2A 智能体',`<div class="field"><label>智能体地址<span class="req">*</span></label><input class="input" id="agUrl" value="https://agri.example.com/a2a/soil-monitor" style="width:100%"></div>
+<div class="field"><label>认证配置（请求头）</label><input class="input" placeholder="Authorization: Bearer ..." style="width:100%"></div>
+<div class="alert">平台将依据 A2A 协议获取 /.well-known/agent.json 公开能力描述文件，完成协议版本校验与能力登记；协议版本不匹配将拒绝接入。</div>`,
+`<button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="addAgent()">发现并接入</button>`)}
+function addAgent(){const url=$('#agUrl').value.trim();if(!url)return toast('请填写智能体地址','err');AGENTS.push({name:'新建土壤监测智能体',url,ver:'1.0.0',skills:['墒情实时查询','灌溉建议'],modal:'文本/结构化数据',status:'可用'});closeModal();renderPage();toast('AgentCard 获取成功，智能体已纳入统一调度')}
+function widget_a2aTasks(){
+  return `${renderTable({key:'a2aT',title:'任务管理（Task Management）· 创建 / 执行 / 状态更新 / 完成',toolbar:'<button class="btn btn-sm btn-primary" onclick="newA2ATask()">+ 发起协同任务</button>',cols:[{t:'任务 ID',k:'id'},{t:'发起方',k:'from'},{t:'目标智能体',k:'to'},{t:'消息类型',k:'type'},{t:'状态',k:'status',tag:true},{t:'消耗统计',k:'cost'},{t:'创建时间',k:'time'}],rows:A2A_TASKS})}`;
+}
+function newA2ATask(){openModal('发起 A2A 协同任务',`<div class="field"><label>目标智能体</label><select class="select" style="width:100%">${AGENTS.map(a=>`<option>${a.name}</option>`).join('')}</select></div>
+<div class="field"><label>消息类型</label><select class="select" style="width:100%"><option>结构化数据</option><option>文本</option><option>文件</option></select></div>
+<div class="field"><label>任务消息内容</label><textarea class="textarea" rows="4" placeholder="如：虫口密度 18 头/百丛，作物生育期：分蘖期，请生成施药方案">虫口密度 18 头/百丛，作物生育期：分蘖期，未来3天Predicted温度 26~31℃，请生成精准施药方案。</textarea></div>`,
+`<button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="submitA2ATask()">提交任务</button>`)}
+function submitA2ATask(){A2A_TASKS.unshift({id:'task-20261224-'+Math.floor(100+Math.random()*899),from:'当前应用',to:$('.modal .select')?.value||'植保决策智能体',type:'结构化数据',status:'已接收',cost:'待统计',time:'刚刚'});closeModal();renderPage();toast('A2A 任务已创建，状态：已接收')}
+
+/* ---- 协议协同互操作测试 ---- */
+function widget_protoSynergy(){
+  return `<div class="card"><div class="card-t">跨协议互操作测试 <span class="sub">A2A 任务 → A2A Server 内部调用 MCP 工具 / 小模型</span></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select class="select" id="psProto"><option>A2A → MCP（远端智能体调用土壤墒情工具）</option><option>MCP 兼容形式调用 A2A Server 无状态能力</option><option>统一封装 → 模型服务 + 工具 + 智能体</option></select><button class="btn btn-primary" onclick="runProtoTest()">执行跨协议调用</button></div>
+  <div id="psOut"></div></div>`;
+}
+function runProtoTest(){
+  $('#psOut').innerHTML=`<div class="alert" style="margin-top:10px"><b>调用链路</b>：${esc($('#psProto').value)}<br><span class="muted">HTTP / JSON-RPC 2.0 → 协议适配层转换 → 统一能力单元封装 → 统一计量口径；响应语义一致，耗时 412ms，状态：成功。</span></div>
+  <div class="code" style="margin-top:8px">${hlCode(`{\n  "jsonrpc": "2.0",\n  "id": "req_9c21e4",\n  "result": {\n    "taskId": "task-20261224-088",\n    "status": "completed",\n    "artifacts": [{"type": "structured", "moisture": 23.6, "advice": "维持当前灌溉策略"}],\n    "usage": {"inputTokens": 420, "outputTokens": 186, "totalTokens": 606}\n  }\n}`)}</div>`;
+}
+
+/* ---- 数据格式转换测试 ---- */
+function widget_convertTest(){
+  return `<div class="card"><div class="card-t">在线转换验证 <span class="sub">支持二进制传感器数据→JSON、XML 图像特征→CSV、专有气象格式→标准 JSON</span></div>
+  <div class="grid g2"><div><div class="field"><label>源格式</label><select class="select" id="cvFrom" style="width:100%" onchange="runConvert()"><option>XML（病虫害图像特征）</option><option>二进制（土壤传感器）</option><option>专有格式（老旧气象站）</option></select></div>
+  <div class="field"><label>源数据样例</label><textarea class="textarea mono" id="cvIn" rows="6">&lt;features&gt;&lt;plot&gt;A-12&lt;/plot&gt;&lt;pest&gt;aphid&lt;/pest&gt;&lt;density&gt;18&lt;/density&gt;&lt;/features&gt;</textarea></div></div>
+  <div><div class="field"><label>目标格式</label><select class="select" style="width:100%"><option>CSV（植保决策智能体）</option><option>JSON（作物生长模型）</option></select></div>
+  <div class="field"><label>转换结果（字段完整性已校验）</label><pre class="code" id="cvOut" style="min-height:132px"></pre></div></div></div>
+  <button class="btn btn-primary btn-sm" onclick="runConvert()">执行转换</button></div>`;
+}
+function runConvert(){const f=$('#cvFrom')?.value||'';const out=$('#cvOut');if(!out)return;out.textContent=f.startsWith('XML')?'plot,pest,density\nA-12,aphid,18':f.startsWith('二进制')?'{"plot":"A-12","moisture":23.6,"temperature":21.4,"unit":"%"}':'{"station":"OLD-07","temp":26.5,"humidity":72,"wind":"2.1m/s"}';}
+
+/* ---- 批量部署 ---- */
+function widget_batchDeploy(){
+  return `<div class="card"><div class="card-t">部署任务与进度 <button class="btn btn-primary btn-sm" onclick="batchDeployModal()">+ 批量部署智能体</button></div>
+  ${renderTable({key:'depT',title:'',cols:[{t:'部署清单',k:'name'},{t:'部署方式',k:'mode'},{t:'编排策略',k:'order'},{t:'初始化',k:'init'},{t:'状态',k:'status',tag:true},{t:'进度',k:'pct',bar:true,barMax:100},{t:'操作',ops:[{t:'查看报告',fn:"toast('部署报告：环境准备/依赖配置/参数注入/健康检查均通过')"}]}],rows:STATE.deployTasks})}</div>`;
+}
+function batchDeployModal(){
+  openModal('批量部署与启动',`<div class="field"><label>选择部署智能体（可多选）</label><div>${['苗情监测智能体 · 地块 01~50','虫情监测智能体 · 地块 01~50','水肥调控智能体 · 温室 A~E','气象预警智能体'].map(t=>`<div style="padding:4px 0"><label style="font-weight:400;display:flex;gap:6px;align-items:center"><input type="checkbox" checked>${t}</label></div>`).join('')}</div></div>
+  <div class="field"><label>部署编排</label><select class="select" style="width:100%"><option>并发执行（失败项可单独重试，支持统一回滚）</option><option>顺序执行</option></select></div>
+  <div class="alert">部署前自动完成资源与依赖校验，部署后执行环境准备、依赖配置、参数注入与健康检查，上线即可用。</div>`,
+  `<button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="startDeploy()">启动批量部署</button>`);
+}
+function startDeploy(){
+  STATE.deployTasks.unshift({name:'批量部署 · 50个地块苗情监测智能体',mode:'批量部署',order:'并发执行',init:'环境/依赖/参数/健康检查',status:'部署中',pct:18});
+  closeModal();renderPage();let p=18;const t=setInterval(()=>{p+=22;if(p>=100){p=100;clearInterval(t);STATE.deployTasks[0].status='部署成功';toast('批量部署完成，50 个智能体已上线')}else STATE.deployTasks[0].pct=p;renderPage()},500);
+}
+
+/* ---- 动态令牌生成 ---- */
+function widget_tokenGen(){
+  return `<div class="card"><div class="card-t">动态时效令牌生成 · 一请求一密防篡改 <span class="sub">API KEY = 密钥 ID + 签名密钥</span></div>
+  <div class="grid g2"><div>
+    <div class="field"><label>密钥 ID</label><input class="input" id="tgId" value="ak_prod_8f3a21c9" style="width:100%"></div>
+    <div class="field"><label>签名密钥（Secret）</label><input class="input" id="tgSec" value="sk_****9e2d" style="width:100%"></div>
+    <div class="field"><label>有效秒数</label><input class="input" id="tgExp" value="300" style="width:140px"></div>
+    <button class="btn btn-primary" onclick="genToken()">生成动态令牌</button></div>
+    <div><div class="field"><label>生成的 Authorization 请求头</label><pre class="code" id="tgOut" style="min-height:120px">点击生成，每次生成签名均不同，防止重放与篡改。</pre></div>
+    <div class="small muted">所有 API 请求均在 Authorization HTTP 头中包含专属 token，网关侧毫秒级校验签名与有效期。</div></div></div></div>`;
+}
+function genToken(){const sig=Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);$('#tgOut').textContent='Authorization: Bearer '+($('#tgId').value||'ak_id')+':'+Date.now()+':'+sig+'\nExpires-In: '+($('#tgExp').value||300)+'s';toast('动态令牌已生成')}
+
+/* ---- 组织树与分级权限 ---- */
+function widget_orgTree(){
+  return `<div class="card"><div class="card-t">多层级组织架构 · 分级分权使用 <span class="sub">集团总部 → 核心业务板块 → 子企业</span></div>
+  <div class="org-node"><div style="display:flex;justify-content:space-between;align-items:center"><b>🏢 集团总部（统筹全局资源与额度分配）</b><span class="tag tag-blue">平台管理员：董孟伟</span></div>
+    <div class="org-children"><div class="org-node"><div style="display:flex;justify-content:space-between"><b>◈ 农业种植核心业务板块</b><span class="tag tag-cyan">组织管理员：张工</span></div>
+      <div class="org-children"><div class="org-node"><div style="display:flex;justify-content:space-between"><b>▣ 中试基地子企业 A</b><span class="tag tag-green">成员 18 人 · 已授权 6 模型</span></div></div>
+      <div class="org-node"><div style="display:flex;justify-content:space-between"><b>▣ 中试基地子企业 B</b><span class="tag tag-green">成员 12 人 · 已授权 4 模型</span></div></div></div></div>
+    <div class="org-node"><div style="display:flex;justify-content:space-between"><b>◈ 科研分析板块</b><span class="tag tag-cyan">组织管理员：李工</span></div></div></div></div>
+  <button class="btn btn-sm btn-primary" onclick="toast('组织创建 / 权限配置表单已打开')">+ 创建组织 / 分配权限</button></div>
+  ${renderTable({key:'orgT',title:'组织成员管理（子账号、模型/供应商权限、限流）',cols:[{t:'成员账号',k:'name'},{t:'所属组织',k:'org'},{t:'角色',k:'role'},{t:'模型权限',k:'scope'},{t:'限流等级',k:'level'},{t:'状态',k:'status',tag:true},{t:'操作',ops:[{t:'配置权限',fn:"toast('成员权限配置已打开')"}]}],rows:[
+    {name:'zhanggong',org:'农业种植业务板块',role:'组织管理员',scope:'全部公开模型',level:'L4 · 500 RPM',status:'启用'},
+    {name:'ligong',org:'科研分析板块',role:'应用开发者',scope:'农业72B / 作物13B',level:'L3 · 200 RPM',status:'启用'},
+    {name:'wangworker',org:'子企业 A',role:'应用开发者',scope:'多模态识别 / 问答',level:'L2 · 100 RPM',status:'启用'},
+    {name:'guest01',org:'访客',role:'访客',scope:'仅浏览公开信息',level:'L1 · 20 RPM',status:'启用'}
+  ]})}`;
+}
+
+/* ---- 服务编排 ---- */
+function widget_serviceOrchestration(){
+  return `<div class="card"><div class="card-t">服务编排与协同调度画布 <span class="sub">模型服务 · Agent 服务 · 业务服务灵活编排</span></div>
+  <div class="arch"><svg viewBox="0 0 860 180" width="100%" style="min-width:640px">
+    <defs><marker id="ar5" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#00a2f4"/></marker></defs>
+    ${[['入口：农技问答请求',20,'#eaf8fb','#0086a8'],['意图识别 / 分类',200,'#f1edff','#6b4ce6'],['模型服务：农业大模型72B',380,'#e8f3ff','#2670e0'],['Agent：植保决策智能体',560,'#e8f8ee','#149c3a'],['业务系统：施肥推荐API',740,'#fff5e3','#c98200']].map((x,i)=>`<rect x="${x[1]}" y="52" width="150" height="66" rx="8" fill="${x[2]}" stroke="${x[2]}" stroke-width="2"/><text x="${x[1]+75}" y="82" text-anchor="middle" font-size="11" font-weight="700" fill="${x[3]}">${x[0]}</text><text x="${x[1]+75}" y="101" text-anchor="middle" font-size="9.5" fill="#7b8d9a">${['HTTP 入口','一级路由','推理调用','A2A 协同','函数调用'][i]}</text>${i<4?`<line x1="${x[1]+152}" y1="85" x2="${x[1]+196}" y2="85" stroke="#00a2f4" stroke-width="2" marker-end="url(#ar5)"/>`:''}`).join('')}
+  </svg></div>
+  <div style="margin-top:10px"><button class="btn btn-sm" onclick="toast('已添加编排节点：数据格式转换工具')">+ 添加服务节点</button> <button class="btn btn-sm" onclick="toast('编排流程已保存并发布')">保存编排</button></div></div>`;
+}
+/* ---- 角色权限矩阵与当前角色视图 ---- */
+function widget_roleMatrix(){
+  const roles=['平台管理员','运营人员','应用开发者','访客'];
+  const rows=[
+    ['模型广场 / 排行榜 / 在线浏览',1,1,1,1],
+    ['调用密钥 / 在线试用 / 路由预演',2,2,2,0],
+    ['MCP 工具 / 服务部署 / A2A 协同',2,2,2,0],
+    ['供应商接入 / 全局路由 / 运营管控',3,3,0,0],
+    ['组织权限配置 / 账号风控 / 大额审核',4,0,0,0],
+    ['系统管理菜单可见',1,1,0,0]
+  ];
+  return `<div class="card"><div class="card-t">角色权限矩阵 <span class="sub">点击上方角色卡片可即时切换视角，菜单与操作按钮按权限生效</span></div>
+  <div class="tbl-wrap"><table class="tbl"><thead><tr><th>能力范围</th>${roles.map(r=>`<th style="${STATE.role===r?'color:var(--brand);background:#f0fbfd':''}">${r}${STATE.role===r?' · 当前':''}</th>`).join('')}</tr></thead><tbody>
+  ${rows.map(([name,...lv])=>`<tr><td class="bold">${name}</td>${lv.map((v,i)=>`<td>${v?`<span class="tag ${STATE.role===roles[i]?'tag-cyan':'tag-green'}">${v===1?'只读':v===2?'可操作':v===3?'可运营':'可管理'}</span>`:'<span class="muted">—</span>'}</td>`).join('')}</tr>`).join('')}
+  </tbody></table></div></div>`;
+}
+function widget_roleGuard(){
+  const role=STATE.role,conf=ROLE_CONF[role];
+  const menus=[];const walk=(nodes,path)=>nodes.forEach(n=>{if(n.leaf){menus.push([...path,n.name].join(' › '))}else walk(n.children,[...path,n.name])});
+  walk(visibleNav(NAV),[]);
+  return `<div class="card"><div class="card-t">当前角色权限视图 <span class="sub">${esc(role)} · ${esc(conf.desc)}</span></div>
+  <div class="kv"><span class="k">可见功能菜单</span><span class="v"><b>${menus.length}</b> 项</span>
+  <span class="k">可见菜单清单</span><span class="v">${menus.map(m=>`<span class="tag tag-cyan" style="margin:0 4px 4px 0">${esc(m)}</span>`).join('')}</span>
+  <span class="k">权限等级</span><span class="v">L${conf.level} · ${conf.level===4?'平台级全量':conf.level===3?'运营级':conf.level===2?'开发者级':'访客只读'}</span>
+  <span class="k">操作约束</span><span class="v">不可用功能不展示、不可达；越权访问一律拒绝并记录安全日志</span></div>
+  <div style="margin-top:10px"><button class="btn btn-sm btn-primary" onclick="setRole('平台管理员')">切换为平台管理员</button> <button class="btn btn-sm" onclick="setRole('访客')">切换为访客</button></div></div>`;
+}
+/* ============ Page Definitions · 严格按目录功能节点 ============ */
+const PAGES={};
+function def(id,title,desc,tabs,actions){PAGES[id]={title,desc,tabs,actions}}
+const T=(name,blocks)=>({name,blocks});
+
+/* ---------- 首页 ---------- */
+def('home','MoMA 开放平台','多模型与智能体聚合及服务引擎 · 统一纳管、智能路由、协议协同、全栈可观测',
+ [T('平台总览',()=>[
+  {type:'stat',cols:4,items:[{k:'模型资源池',v:'9',unit:'个模型',d:'文本 / 多模态 / 图像 / 视频 / 语音 / 嵌入 / 重排'},{k:'今日调用次数',v:'2,864,320',d:'<span class="up">↑ 8.2%</span> 较昨日'},{k:'今日 Token 消耗',v:'18.62',unit:'亿',d:'统一计量 · 多模态统一口径'},{k:'服务可用性',v:'99.97',unit:'%',d:'30 秒内无重大中断'}]},
+  {type:'cards',cols:4,items:[
+   {icon:'◈',title:'生态汇聚',desc:'模型资源池、四维能力评估、准入机制、模型服务广场与 Token 运营',tags:['模型广场','供应商纳管'],go:'ecology'},
+   {icon:'⇄',title:'MCP/A2A 协议体系',desc:'MCP 资源与工具接入、服务构建部署、运行监控治理、A2A 协议协同',tags:['MCP','A2A'],go:'mcp-access'},
+   {icon:'✦',title:'模型实时感知',desc:'意图识别、模型探测、效果监控、智能路由与故障转移',tags:['二级路由','故障转移'],go:'sense'},
+   {icon:'⬡',title:'推理服务标准工具链',desc:'统一推理服务、API 鉴权与调用、多模型集成、系统管理',tags:['统一API','密钥'],go:'infer'}
+  ]},
+  {type:'chart',id:'homeTrend',title:'平台 Token 调用趋势',sub:'单位：亿 Token · 近 7 日',type:'line',data:[{k:'12-18',v:42},{k:'12-19',v:48},{k:'12-20',v:55},{k:'12-21',v:61},{k:'12-22',v:58},{k:'12-23',v:69},{k:'12-24',v:74}]},
+  {type:'custom',name:'modelPlaza'}
+ ])]);
+
+/* ---------- 生态汇聚 ---------- */
+def('ecology','生态汇聚','汇聚大模型、小模型等核心能力资源，以标准能力单元纳入统一治理体系，构建结构清晰、质量优良、安全可控的模型资源池',
+ [T('模型资源池建设',()=>[
+  {type:'steps',title:'注册申请 → 信息校验 → 连通验证 → 能力评估 → 灰度试运行 → 正式入库 → 运营监测',items:[
+   {t:'注册申请',d:'基本信息/端点/参数'},{t:'信息校验',d:'完整性与规范性'},{t:'连通验证',d:'端点探测'},{t:'能力评估',d:'四维量化'},{t:'灰度试运行',d:'小范围低流量'},{t:'正式入库',d:'公开上线'},{t:'运营监测',d:'持续进化'}]},
+  {type:'alert',text:'模型状态按「灰度 → 公开上线 → 下线」单向演进；灰度模型仅对指定测试应用开放，不进入模型服务广场公开目录；连续评估不达标触发下架评审流程。'},
+  {type:'cards',cols:4,items:[
+   {icon:'▤',title:'模型分类管理',desc:'语言 / 视频 / 语音生成 / 语音识别 / 图像 / 嵌入式表示 / 重排序，分类维度可新增调整'},
+   {icon:'◈',title:'模态管理',desc:'登记输入与输出模态（文本、图像、视频、语音），为能力检索与路由提供准确依据'},
+   {icon:'⇄',title:'版本管理',desc:'同一模型多版本并存登记与状态管理，支持版本间能力差异说明与调用切换'},
+   {icon:'✦',title:'标签检索',desc:'能力标签、场景标签、质量标签组合检索，快速定位适配模型'}
+  ]},
+  renderTable({key:'poolT',title:'模型资源池清单',toolbar:'<button class="btn btn-sm btn-primary" onclick="supplierWizardModal()">+ 注册模型</button>',filterField:'status',filterOptions:['公开上线','灰度','即将下线','下线'],cols:[
+   {t:'模型 ID',k:'id'},{t:'模型名称',k:'name'},{t:'类型 / 模态',k:'type',fn:r=>r.type+' · '+r.modality},{t:'供应商',k:'vendor'},{t:'版本',k:'ver'},{t:'四维评分',k:'score',bar:true,barMax:100},{t:'状态',k:'status',tag:true},{t:'操作',ops:[{t:'详情',fn:"showModelDetail(JSON.parse('{row}').id)"}]}
+  ],rows:MODELS.map((m,i)=>({...m,ver:'v'+(1+i%3)+'.'+(i%5)}))})
+ ]),
+ T('四维能力评估体系',()=>[
+  {type:'alert',text:'评估流程：指标采集 → 指标计算 → 综合评级 → 结果发布 → 定期复评。月度常规复评，重大版本更新或服务中断触发即时复评；任一维度低于准入阈值触发下架评审。'},
+  {type:'custom',name:'evalRadar'},
+  {type:'cards',cols:4,items:[
+   {icon:'⏱',title:'技术性能',desc:'首令牌延迟 TTFT、端到端延迟、吞吐量 TPS、并发承载能力'},
+   {icon:'✦',title:'推理效果',desc:'开源/自有测试集对比展示、排行榜名次、农业场景适配度'},
+   {icon:'⛨',title:'安全与合规',desc:'零数据留存、数据政策符合度、内容安全审核、版权管理规范性'},
+   {icon:'▣',title:'服务稳定性',desc:'正常运行时间、重大中断次数、故障恢复时长、智能故障迁移'}
+  ]}
+ ]),
+ T('准入机制',()=>[
+  {type:'steps',title:'准入流程：接入申请 → 材料核验 → 技术评估 → 安全审查 → 协议签署 → 灰度验证',items:[
+   {t:'接入申请',d:'供应商材料/隐私政策'},{t:'材料核验',d:'完整性与有效性'},{t:'技术评估',d:'四维能力评估'},{t:'安全审查',d:'数据保护/版权'},{t:'协议签署',d:'服务边界与SLA'},{t:'灰度验证',d:'通过方可公开上线'}]},
+  {type:'alert',text:'模型状态：灰度（仅指定测试范围）→ 公开上线（纳入模型服务广场）→ 即将下线（提前公示，留迁移窗口）→ 下线（停止对外调用，保留历史审计数据）。全部状态变更记录操作人、时间与原因。'},
+  renderTable({key:'supT',title:'供应商纳管（新增 / 编辑 / 停用）',toolbar:'<button class="btn btn-sm btn-primary" onclick="supplierWizardModal()">+ 新增供应商</button>',filterField:'status',filterOptions:['启用','停用'],cols:[
+   {t:'供应商 ID',k:'id'},{t:'供应商名称',k:'name'},{t:'联系方式',k:'contact'},{t:'模型数',k:'models'},{t:'数据政策',k:'policy'},{t:'零数据留存',k:'zdr'},{t:'状态',k:'status',tag:true},{t:'操作',ops:[{t:'编辑',fn:"toast('供应商配置编辑已打开')"},{t:'停用',danger:true,fn:"toast('供应商已停用，历史数据保留')"}]}
+  ],rows:SUPPLIER_DATA})
+ ]),
+ T('模型服务广场与Token运营',()=>[
+  {type:'subtabs',tabs:['模型服务展示与发现','调用密钥管理','调用路由与偏好设置','个人使用与调用统计','运营侧管理','分级权限使用','运营看板与统计']},
+  // sub 0
+  ()=>[{type:'custom',name:'modelPlaza'}],
+  // sub 1
+  ()=>[{type:'custom',name:'apiKeys'}],
+  // sub 2
+  ()=>[{type:'custom',name:'routePref'}],
+  // sub 3
+  ()=>[{type:'custom',name:'usageStats'},
+    renderTable({key:'logT',title:'调用明细日志（时间 / 密钥 / 调用对象 / TTFT / 吞吐 / 积分）',cols:[{t:'时间',k:'t'},{t:'调用密钥',k:'k'},{t:'调用对象',k:'m'},{t:'首Token延迟',k:'ttft'},{t:'吞吐量',k:'tps'},{t:'消耗Token',k:'tok'},{t:'积分',k:'credit'}],rows:[
+     {t:'2026-12-24 14:22:08',k:'ak-prod-01',m:'moma-agri-72b',ttft:'182ms',tps:'69',tok:'1,284',credit:'0.38'},
+     {t:'2026-12-24 14:21:41',k:'ak-test-02',m:'moma-agri-vl',ttft:'248ms',tps:'51',tok:'2,046',credit:'0.72'},
+     {t:'2026-12-24 14:20:15',k:'ak-prod-01',m:'agri-crop-13b',ttft:'140ms',tps:'98',tok:'684',credit:'0.12'},
+     {t:'2026-12-24 14:18:52',k:'ak-prod-01',m:'moma-asr',ttft:'92ms',tps:'118',tok:'320字符',credit:'0.06'}
+    ]})],
+  // sub 4
+  ()=>[{type:'cards',cols:4,items:[
+   {icon:'▣',title:'模型管理',desc:'配置模型名称、版本、能力类型、上下文长度与默认参数；管理灰度/公开上线/下线状态与置顶、即将下线标签',go:'ecology'},
+   {icon:'◈',title:'供应商管理',desc:'供应商基础信息、状态启停、端点与调用参数配置',go:'ecology'},
+   {icon:'¥',title:'积分运营管理',desc:'查看所有用户积分余额与消耗，支持单个/批量调整用户积分'},
+   {icon:'⛨',title:'用户权限与运营管控',desc:'接口权限申请审批、灰度模型权限、用户限流额度、默认/特殊限流策略、审计日志',go:'sysmgmt'}
+  ]},
+  renderTable({key:'permT',title:'应用接口权限申请审批 / 灰度权限 / 用户限流额度',cols:[{t:'申请用户',k:'u'},{t:'申请内容',k:'c'},{t:'限流额度',k:'q'},{t:'申请时间',k:'t'},{t:'状态',k:'s',tag:true},{t:'操作',ops:[{t:'通过',fn:"toast('已通过接口权限申请')"},{t:'驳回',danger:true,fn:"toast('已驳回申请')"}]}],rows:[
+   {u:'子企业A · wangworker',c:'多模态病虫害识别调用权限',q:'100 RPM / 5万 TPM',t:'2026-12-24 11:20',s:'待审批'},
+   {u:'科研分析组 · ligong',c:'灰度模型「农事作业视频生成」测试权限',q:'50 RPM / 2万 TPM',t:'2026-12-23 16:05',s:'待审批'},
+   {u:'植保决策应用',c:'接口权限开通（正式生产）',q:'300 RPM / 20万 TPM',t:'2026-12-22 09:42',s:'通过'}
+  ]})],
+  // sub 5
+  ()=>[{type:'alert',text:'平台能力侧：接入模型类型（文本/多模态理解/图片生成/视频生成/语音生成/语音识别）；统一接口协议（开放接口对话/响应协议、类人机对话协议）；统一计量规则（Token、输入字符数、生成音频时长）。'},
+   {type:'custom',name:'orgTree'}],
+  // sub 6
+  ()=>[{type:'stat',cols:4,items:[{k:'在架模型',v:'9'},{k:'供应商',v:'4'},{k:'调用成功率',v:'99.94',unit:'%'},{k:'活跃应用',v:'36'}]},
+   {type:'custom',name:'usageStats'},
+   renderTable({key:'rankT',title:'模型调用排行榜 / 智能体调用排行榜',cols:[{t:'排名',k:'r'},{t:'模型 / 智能体',k:'n'},{t:'调用次数',k:'c'},{t:'Token 消耗',k:'tok'},{t:'积分消耗',k:'p'}],rows:[
+    {r:1,n:'农业大模型 72B',c:'1,286,410',tok:'8.42亿',p:'42,180'},
+    {r:2,n:'多模态病虫害识别',c:'642,108',tok:'4.16亿',p:'26,540'},
+    {r:3,n:'植保决策智能体（A2A）',c:'318,920',tok:'2.08亿',p:'14,210'},
+    {r:4,n:'作物长势分析 13B',c:'284,660',tok:'1.62亿',p:'6,840'},
+    {r:5,n:'农业知识检索 MCP 工具',c:'213,480',tok:'0.94亿',p:'3,120'}
+   ]})]
+ ]),
+ T('统一API接入能力',()=>[
+  {type:'custom',name:'gatewayDiagram'},
+  {type:'cards',cols:3,items:[
+   {icon:'⌘',title:'基础语言模型 API',desc:'对话、Anthropic Messages、多轮对话、深度思考、函数调用、查询模型列表'},
+   {icon:'◈',title:'多模态模型 API',desc:'图片理解、视频理解、图片/视频生成、视频生成任务创建/查询/取消'},
+   {icon:'⚿',title:'API Key 管理 API',desc:'密钥创建、删除、更新、查询与列表查询'},
+   {icon:'❖',title:'会话 API',desc:'会话创建、详情、列表、清除上下文与会话删除'},
+   {icon:'▣',title:'文件 API',desc:'文件上传、下载与详情查看'},
+   {icon:'⇄',title:'协议适配',desc:'开放接口协议、火山引擎接口协议、磐智平台双向转换，插件化扩展'}
+  ]},
+  {type:'code',title:'统一模型调用请求与调用上下文',sub:'请求头携带领域/子领域/场景/应用标识（中文需编码）',code:`POST /v1/chat/completions\nAuthorization: Bearer <动态令牌>\nX-MoMA-Domain: agriculture\nX-MoMA-Scenario: pest-diagnosis\nX-MoMA-App: plant-protection-agent\n\n{\n  "model": "moma-agri-72b",\n  "messages": [{"role": "user", "content": "水稻纹枯病如何防治？"}],\n  "routing": {"strategy": "balanced", "fallback": ["agri-crop-13b"]}\n}`}
+ ]),
+ T('供应商快速接入',()=>[{type:'custom',name:'supplierWizard'},
+  renderTable({key:'batchSupT',title:'批量接入结果报告',cols:[{t:'模型 ID',k:'id'},{t:'协议类型',k:'p'},{t:'连通验证',k:'v',tag:true},{t:'上架结论',k:'r',tag:true},{t:'失败原因',k:'e'}],rows:[
+   {id:'agri-model-v1',p:'OpenAI 兼容',v:'通过',r:'公开上线',e:'-'},
+   {id:'agri-model-v2',p:'OpenAI 兼容',v:'通过',r:'灰度',e:'-'},
+   {id:'agri-video-v1',p:'火山引擎协议',v:'失败',r:'待整改',e:'端点响应超时 > 2000ms'}
+  ]})])
+ ]);
+
+/* ---------- MCP/A2A 协议体系 ---------- */
+def('protocol','MCP/A2A 协议体系','以统一通信底座为基础，构建覆盖数据、工具、模型、智能体的完整协议体系，实现多智能体协同与原子能力调用',
+ [T('协议体系总览',()=>[
+  {type:'stat',cols:4,items:[{k:'MCP 工具服务',v:'4'},{k:'原子技能',v:'12'},{k:'A2A 协同智能体',v:'5'},{k:'统一通信协议',v:'HTTP / JSON-RPC / SSE'}]},
+  {type:'html',html:svgDiagram('synergy')},
+  {type:'cards',cols:3,items:[
+   {icon:'✦',title:'MCP 协议',desc:'规范模型/智能体与工具、接口、数据源、OCR/ASR/TTS 等小模型的无状态原子能力调用',go:'mcp-access'},
+   {icon:'❖',title:'A2A 协议',desc:'应用层任务级协同，提供能力发现、任务管理、协作通信与安全兼容机制',go:'a2a',tab:1},
+   {icon:'⇄',title:'MCP/A2A 协议协同机制',desc:'统一封装、协议版本管理、跨协议互操作，形成全局优化—局部执行—数据反馈增强回路',go:'a2a',tab:3}
+  ]}
+ ])]);
+
+/* ---------- MCP 协议 ---------- */
+def('mcp','MCP 协议','模型上下文协议（Model Context Protocol）作为底层通信基石，规范模型或智能体与工具、接口、数据源及小模型等原子能力的交互',
+ [T('工具接入管理',()=>[{type:'custom',name:'mcpTools'}]),
+  T('协议化资源接入',()=>[
+   {type:'alert',text:'支持自定义添加模型、智能体、工具三类人工智能资源：模型遵循开放接口协议规范，智能体遵循 A2A / 部件规范协议，工具遵循 MCP 规范。添加后统一纳入人工智能资源管理，通过路由配置纳入统一调度。'},
+   {type:'cards',cols:3,items:[
+    {icon:'▣',title:'模型资源接入',desc:'符合开放接口协议规范的模型接入，配置端点与调用参数',go:'ecology'},
+    {icon:'❖',title:'智能体资源接入',desc:'符合 A2A 与部件规范协议的智能体接入，通过地址获取 AgentCard',go:'a2a',tab:1},
+    {icon:'✦',title:'工具资源接入',desc:'符合 MCP 规范的工具接入，支持请求头认证与技能发现',go:'mcp-access'}
+   ]},
+   {type:'custom',name:'mcpTools'}
+  ]),
+  T('协议角色与会话调用',()=>[
+   {type:'steps',title:'协议会话与调用管理',items:[{t:'协议握手',d:'建立连接'},{t:'能力发现',d:'获取工具清单'},{t:'会话保持',d:'上下文与超时管理'},{t:'参数校验',d:'安全边界控制'},{t:'调用执行',d:'单次请求响应'},{t:'日志记录',d:'审计与计量'}]},
+   {type:'kv',title:'安全边界与异常处理',items:[
+    ['协议角色','智能体/应用为调用发起方，平台为协议宿主与客户端承载方，工具服务端为能力提供方'],
+    ['安全边界','工具仅在声明能力范围内执行；输入参数校验防越权；凭据加密存储与加密通道传输；调用日志纳入统一审计'],
+    ['握手失败','记录失败原因并提示检查服务地址与认证配置'],
+    ['能力发现异常','标记工具为不可用并支持手动刷新'],
+    ['工具调用失败','返回结构化错误信息（失败环节与原因），供智能体调整策略']
+   ]},
+   renderTable({key:'mcpLogT',title:'工具调用日志',cols:[{t:'时间',k:'t'},{t:'工具',k:'tool'},{t:'技能',k:'skill'},{t:'发起方',k:'from'},{t:'状态',k:'s',tag:true},{t:'耗时',k:'ms'}],rows:[
+    {t:'14:22:19',tool:'土壤墒情查询工具',skill:'get_soil_moisture',from:'种植监测智能体',s:'已完成',ms:'84ms'},
+    {t:'14:21:56',tool:'气象预报工具',skill:'forecast_3d',from:'植保决策智能体',s:'已完成',ms:'132ms'},
+   {t:'14:20:33',tool:'灌溉阀门控制工具',skill:'open_valve',from:'水肥调控智能体',s:'失败',ms:'2001ms'}
+  ]})])
+ ]);
+
+/* ---------- MCP 子能力 ---------- */
+def('mcp-resource','MCP基础资源配置与管理能力','动态调配计算、存储、网络资源，为土壤墒情监测等农业智能体提供底层支撑',
+ [T('资源配置与监控',()=>[
+  {type:'stat',cols:3,items:[{k:'计算节点',v:'32',unit:'核 · 已分配 68%'},{k:'存储容量',v:'48',unit:'TB · 已用 61%'},{k:'网络带宽',v:'10',unit:'Gbps · 峰值 43%'}]},
+  {type:'cards',cols:3,items:[
+   {icon:'▣',title:'计算资源管理',desc:'按需分配计算节点，负载上升自动增加供给，负载回落释放闲置资源，保障千万级传感器数据解析效率'},
+   {icon:'▤',title:'存储资源管理',desc:'灵活扩容存储容量，冷热数据分级存储管理，兼顾作物生长模型历史数据存储成本与访问性能'},
+   {icon:'⇄',title:'网络资源管理',desc:'优化带宽分配，保障偏远地块虫情监测智能体与云端决策系统实时通信'}
+  ]},
+  {type:'chart',id:'resC',title:'资源水位趋势（计算 / 存储 / 网络）',type:'line',data:[{k:'08:00',v:42},{k:'10:00',v:58},{k:'12:00',v:71},{k:'14:00',v:68},{k:'16:00',v:62},{k:'18:00',v:55}]},
+  {type:'alert',text:'资源分配以智能体运行需求为依据，优先保障关键场景智能体；扩容须经资源池容量校验；资源不足时提示可用余量并引导扩容，调度冲突按优先级仲裁并记录。'},
+  '<button class="btn btn-primary" onclick="toast(\'资源弹性扩容申请已提交\')">申请弹性扩容</button>'
+ ])]);
+def('mcp-template','服务模板与定制能力','预设标准化服务模板与自定义参数配置，适配种植监测、水肥管理、病虫害防治、气象预警等农业场景',
+ [T('模板库与定制',()=>[
+  {type:'subtabs',tabs:['种植监测','水肥管理','病虫害防治','气象预警']},
+  ()=>[{type:'cards',cols:3,items:[
+    {icon:'🌾',title:'水稻育秧期监测模板',desc:'预设育秧温湿度、光照与水分阈值，开箱即用快速部署',tags:['预设模板','v2.1'],action:"toast('已选择模板：水稻育秧期监测')"},
+    {icon:'🍅',title:'温室番茄水肥管理模板',desc:'集成 EC/pH 与灌溉策略，按生育期自动调节水肥方案',tags:['预设模板','v1.8'],action:"toast('已选择模板：温室番茄水肥管理')"},
+    {icon:'🌱',title:'特色作物专属模板',desc:'自定义传感器数据接口、决策阈值、告警规则与采集频率',tags:['自定义','v1.0'],action:"templateCustomModal()"}
+   ]},{type:'alert',text:'模板版本化管理：模板更新保留旧版本供历史查询，支持回退至任意历史版本，确保已上线智能体服务连续性；预设模板须经平台审核后发布，自定义模板仅创建者可见。'}],
+  ()=>[{type:'cards',cols:2,items:[{icon:'💧',title:'温室番茄水肥管理模板',desc:'集成 EC/pH 与灌溉策略，按生育期自动调节水肥方案',tags:['水肥管理','v1.8']},{icon:'🌾',title:'稻田精准变量施肥模板',desc:'结合土壤墒情与长势分析模型输出施肥处方',tags:['水肥管理','v1.2']}]}],
+  ()=>[{type:'cards',cols:2,items:[{icon:'🐛',title:'虫情监测与施药决策模板',desc:'串联虫情识别、气象预测与植保决策智能体',tags:['病虫害防治','v3.0']},{icon:'🍃',title:'病害图像诊断模板',desc:'多模态识别 + 防治知识库问答闭环',tags:['病虫害防治','v2.4']}]}],
+  ()=>[{type:'cards',cols:2,items:[{icon:'⛈',title:'台风/暴雨应急预警模板',desc:'一键启动气象预警与作物倒伏风险评估智能体',tags:['气象预警','v1.5']},{icon:'🌡',title:'低温冻害预警模板',desc:'基于气象预测与作物生育期评估冻害风险',tags:['气象预警','v1.1']}]}]
+ ])]);
+function templateCustomModal(){openModal('定制专属服务模板',`<div class="field"><label>模板名称</label><input class="input" value="特色作物专属监测模板" style="width:100%"></div>
+<div class="field"><label>传感器数据接口</label><input class="input" value="mcp://agri.soil/sse · mcp://agri.weather/sse" style="width:100%"></div>
+<div class="field"><label>决策阈值（温度 / 湿度 / 土壤墒情）</label><input class="input" value="26℃ / 75%RH / 22%~28%" style="width:100%"></div>
+<div class="field"><label>数据采集频率</label><select class="select" style="width:100%"><option>每 5 分钟</option><option>每 15 分钟</option><option>每 1 小时</option></select></div>
+<div class="field"><label>告警规则</label><input class="input" value="连续2次越限触发分级告警" style="width:100%"></div>`,'<button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="closeModal();toast(\'专属模板已保存，可复用部署\')">保存为专属模板</button>')}
+def('mcp-deploy','服务部署与启动能力','一键式及批量服务部署、启动与初始化，加速农业智能体在田间落地',
+ [T('部署与编排',()=>[
+  {type:'steps',title:'部署流程',items:[{t:'资源与依赖校验',d:'不通过禁止启动'},{t:'部署编排',d:'顺序/并发执行'},{t:'一键/批量部署',d:'进度实时反馈'},{t:'自动初始化',d:'环境/依赖/参数/健康检查'},{t:'状态同步',d:'同步智能体管理视图'}]},
+  {type:'custom',name:'batchDeploy'}
+ ])]);
+def('mcp-monitor','服务监控与日志管理能力','实时性能监控、日志收集分析与分级告警，保障农业智能体稳定运行',
+ [T('监控 · 日志 · 告警',()=>[
+  {type:'stat',cols:4,items:[{k:'智能体实例',v:'50'},{k:'平均响应时延',v:'142',unit:'ms'},{k:'今日告警',v:'3'},{k:'日志采集成功率',v:'99.99',unit:'%'}]},
+  {type:'chart',id:'monC',title:'资源占用率与响应时延',type:'line',data:[{k:'10:00',v:44},{k:'11:00',v:52},{k:'12:00',v:63},{k:'13:00',v:81},{k:'14:00',v:74},{k:'15:00',v:58}]},
+  renderTable({key:'logMonT',title:'运行日志 / 调用日志 / 异常日志检索',filterField:'level',filterOptions:['INFO','WARN','ERROR'],cols:[{t:'时间',k:'t'},{t:'级别',k:'level',tag:true},{t:'智能体',k:'a'},{t:'日志内容',k:'msg'},{t:'操作',ops:[{t:'追溯链路',fn:"toast('已打开调用链路追踪')"}]}],rows:[
+   {t:'14:24:11',level:'INFO',a:'温室环境调控智能体',msg:'温湿度调节指令执行完成，耗时 118ms'},
+   {t:'14:23:05',level:'WARN',a:'温室环境调控智能体',msg:'算力占用达 84%，温湿度调节延迟 1.8s，已触发二级告警'},
+   {t:'14:20:47',level:'ERROR',a:'传感器数据接入服务',msg:'地块 B-07 传感器数据传输中断，正在重试恢复'},
+   {t:'14:18:22',level:'INFO',a:'虫情监测智能体',msg:'完成 50 个地块图像巡检，发现蚜虫聚集 2 处'}
+  ]}),
+  {type:'switches',title:'监控告警设置（分级管理与通知闭环）',items:[
+   {t:'性能告警 · 响应时延 > 1000ms',d:'二级告警 · 站内消息 + 短信通知技术员',on:true},
+   {t:'资源告警 · CPU 占用 > 85% 持续 3 分钟',d:'一级告警 · 电话 + 短信通知运维',on:true},
+   {t:'日志异常告警 · ERROR 连续出现',d:'二级告警 · 推送至运维群',on:true},
+   {t:'告警处置结果回写',d:'形成可追溯的告警处理链路',on:true}
+  ]}
+ ])]);
+def('mcp-scale','服务扩展与升级能力','水平/垂直扩展与版本平滑升级，灰度发布保障服务连续性',
+ [T('扩展与升级',()=>[
+  {type:'cards',cols:3,items:[
+   {icon:'⇥',title:'水平扩展',desc:'增加智能体节点实现能力扩容（如新增20个作物长势分析节点），支持手动与按负载阈值自动扩展'},
+   {icon:'⇡',title:'垂直扩展',desc:'提升单节点算力，在灌浆期等关键生长期优化产量预估精度'},
+   {icon:'⇄',title:'版本平滑升级',desc:'为病虫害识别智能体新增黏虫、草地贪夜蛾识别模型，支持版本发布/切换/回滚与兼容性校验'}
+  ]},
+  {type:'html',html:`<div class="card"><div class="card-t">当前实例规模与灰度发布</div>
+    <div class="field"><label>水平扩展实例数：<b id="scVal">50</b> 个节点</label><input type="range" min="10" max="120" value="50" style="width:100%" oninput="$('#scVal').textContent=this.value"></div>
+    <div class="steps">${['v2.3 稳定运行 100%','v2.4 灰度试点 10%','v2.4 放量 50%','v2.4 全量发布'].map((t,i)=>`<div class="step ${i<2?'done':''}"><div class="s-num">${i+1}</div><div class="s-t">${t}</div></div>`).join('')}</div>
+    <div style="margin-top:10px"><button class="btn btn-primary btn-sm" onclick="toast('扩展 / 升级任务已提交，低峰时段执行')">执行扩展 / 升级</button> <button class="btn btn-sm" onclick="toast('已回滚至 v2.3 稳定版本')">版本回滚</button></div></div>`},
+  {type:'alert',text:'异常处置：扩展失败自动释放已分配资源；升级中断自动恢复至升级前版本；版本回滚失败触发告警并人工介入。'}
+ ])]);
+def('mcp-secgroup','安全认证、高效调度与数据适配能力','保障多智能体在可信环境中高效交互，破解数据孤岛与系统过载难题',
+ [T('能力总览',()=>[
+  {type:'html',html:svgDiagram('gateway')},
+  {type:'cards',cols:3,items:[
+   {icon:'⛨',title:'安全认证',desc:'基于 MoMA 既有 API 密钥与供应商黑白名单机制，为智能体协同交互构建安全屏障',go:'mcp-govern',tab:2},
+   {icon:'⇄',title:'高效调度',desc:'基于智能路由与多级路由机制，将智能体请求精准分发至对应能力节点，避免系统过载',go:'mcp-govern',tab:3},
+   {icon:'◈',title:'数据适配',desc:'多源异构数据格式转换与协议适配，支撑土壤监测、灌溉控制等智能体形成协同决策闭环',go:'mcp-govern',tab:4}
+  ]}
+ ])]);
+def('mcp-auth','接入认证与授权能力','身份验证、细粒度授权与凭据管理，保障多智能体协同可信',
+ [T('认证 · 授权 · 凭据',()=>[
+  {type:'steps',title:'认证与授权流程',items:[{t:'身份声明',d:'请求头加密凭据'},{t:'身份验证',d:'校验合法性'},{t:'最小授权',d:'按智能体/能力/数据范围'},{t:'操作追踪',d:'API密钥留痕'},{t:'凭据轮换',d:'创建/更新/吊销'}]},
+  renderTable({key:'authT',title:'智能体身份与授权矩阵',toolbar:'<button class="btn btn-sm btn-primary" onclick="toast(\'新建智能体凭据表单已打开\')">+ 颁发智能体凭据</button>',cols:[{t:'智能体',k:'a'},{t:'凭据 ID',k:'id'},{t:'数据读取权限',k:'r'},{t:'执行指令权限',k:'w'},{t:'状态',k:'s',tag:true},{t:'操作',ops:[{t:'轮换',fn:"toast('凭据已轮换')"},{t:'吊销',danger:true,fn:"toast('凭据已吊销，接入请求将被拒绝')"}]}],rows:[
+   {a:'虫情识别智能体',id:'cred-pest-01',r:'图像数据库（只读）',w:'无',s:'启用'},
+   {a:'灌溉控制智能体',id:'cred-irrig-02',r:'土壤墒情数据',w:'阀门执行指令',s:'启用'},
+   {a:'植保决策智能体',id:'cred-agri-03',r:'虫情/气象数据',w:'施药方案下发',s:'启用'},
+   {a:'未授权设备',id:'cred-unknown',r:'无',w:'无',s:'停用'}
+  ]}),
+  {type:'alert',text:'未通过身份验证的智能体不允许接入；越权访问实时拦截并触发告警；凭据泄露时快速吊销涉事凭据并通知相关方，认证与操作审计记录完整留存。'}
+ ])]);
+def('mcp-lb','请求处理与负载均衡能力','解析路由、负载均衡与请求缓存，提升大规模种植场景协同效率',
+ [T('路由 · 均衡 · 缓存',()=>[
+  {type:'cards',cols:3,items:[
+   {icon:'⇄',title:'解析路由',desc:'基于请求类型、目标能力与优先级精准分发至对应决策节点，关键决策请求优先'},
+   {icon:'⚖',title:'负载均衡',desc:'支持轮询、最小连接数、加权分配策略动态切换，分散高并发墒情查询请求'},
+   {icon:'▣',title:'请求缓存',desc:'常用数据（如区域土壤类型参数）缓存存储，支持预热、失效与刷新及一致性校验'}
+  ]},
+  '<div class="card"><div class="card-t">负载策略配置</div><div class="field"><label>负载均衡策略</label><select class="select"><option>加权分配（推荐：按节点算力与实时负载）</option><option>轮询</option><option>最小连接数</option></select></div><div class="setting-row"><div><div class="st">启用请求缓存</div><div class="sd">缓存数据须设定失效周期，过期数据不得用于决策</div></div><div class="switch on" onclick="toggleSwitch(this)"></div></div></div>',
+  {type:'chart',id:'lbC',title:'各处理单元负载分布',type:'bar',data:[{k:'节点01',v:62},{k:'节点02',v:58},{k:'节点03',v:71},{k:'节点04',v:54},{k:'节点05',v:66},{k:'节点06',v:49}]},
+  {type:'alert',text:'异常处理：路由失败自动重试并切换备用路由；节点过载自动触发流量转移与节点扩容；缓存击穿启用限流与降级机制。'}
+ ])]);
+def('mcp-adapt','数据格式转换与适配能力','多源异构数据格式转换与跨系统适配，打破农业智能体间数据壁垒',
+ [T('转换规则与在线验证',()=>[
+  renderTable({key:'adaptT',title:'数据格式转换规则（内置 + 自定义扩展，版本化管理）',toolbar:'<button class="btn btn-sm btn-primary" onclick="toast(\'自定义转换规则编辑器已打开\')">+ 新建转换规则</button>',cols:[{t:'规则名称',k:'n'},{t:'源格式',k:'f'},{t:'目标格式',k:'t'},{t:'应用场景',k:'s'},{t:'执行方式',k:'m'},{t:'状态',k:'st',tag:true}],rows:[
+   {n:'土壤传感器二进制解析',f:'Binary',t:'JSON',s:'土壤数据 → 作物生长模型',m:'同步 / 异步',st:'启用'},
+   {n:'病虫害图像特征转表',f:'XML',t:'CSV',s:'病虫害识别 → 植保决策智能体',m:'异步',st:'启用'},
+   {n:'老旧气象站专有格式适配',f:'专有格式',t:'JSON',s:'气象站 → 全域决策系统',m:'异步',st:'启用'},
+   {n:'灌溉指令标准封装',f:'JSON',t:'MQTT Payload',s:'决策智能体 → 阀门控制器',m:'同步',st:'启用'}
+  ]}),
+  {type:'custom',name:'convertTest'},
+  {type:'alert',text:'转换须保持数据完整性与一致性，丢失字段显式标记；规则须经校验后生效；支持同步/异步调度与结果缓存复用；涉及敏感数据遵循数据安全与隐私保护要求。'}
+ ])]);
+/* ---------- A2A 协议 ---------- */
+def('a2a','A2A 协议','智能体间通信协议（Agent-to-Agent）在应用层实现任务级协同，提供能力发现、任务管理、协作通信与安全兼容机制',
+ [T('能力发现与智能体接入',()=>[
+  {type:'alert',text:'通过智能体地址方式添加智能体，依据 A2A 协议获取公开能力描述文件（AgentCard JSON），包含名称、描述、能力声明、默认输入输出模式、技能列表、服务地址与版本；协议版本不匹配不允许接入。'},
+  {type:'custom',name:'a2aCards'}
+ ]),
+ T('任务管理与协作通信',()=>[
+  {type:'html',html:svgDiagram('a2a-flow')},
+  {type:'custom',name:'a2aTasks'},
+  {type:'kv',title:'任务状态与消息类型',items:[
+   ['任务状态','已接收（submitted）→ 执行中（working）→ 已完成（completed）/ 失败（failed/ canceled）'],
+   ['消息类型','文本（对话问答）· 文件（文档/图像）· 结构化数据（系统间数据交换）'],
+   ['消耗统计','输入消耗量、输出消耗量、输入输出消耗总量，以及模型/智能体名称、类型、调用次数'],
+   ['协议承载','HTTP · SSE · JSON-RPC，支持流式返回与 OpenAPI 相当的认证授权机制'],
+   ['异常处理','能力描述获取失败标记不可用并支持重新获取；任务超时支持查询与结果补取；消息格式异常返回具体校验错误']
+  ]}
+ ])]);
+
+/* ---------- MCP/A2A 协议协同机制 ---------- */
+def('proto-synergy','MCP/A2A 协议协同机制','统一通信底座之上，MCP 规范原子能力调用、A2A 规范智能体协同，统一封装为标准能力单元',
+ [T('协同架构与互操作',()=>[
+  {type:'html',html:svgDiagram('synergy')},
+  {type:'cards',cols:3,items:[
+   {icon:'◈',title:'统一封装',desc:'不同协议接入的能力资源统一封装为标准能力单元：统一能力描述、统一调用方式、统一计量口径'},
+   {icon:'⇄',title:'协议间互操作',desc:'A2A Server 可将无状态能力以 MCP 兼容形式对外暴露；A2A Client 请求复杂任务，Server 内部通过 MCP 调用工具/小模型'},
+   {icon:'⛨',title:'协议版本管理',desc:'登记支持版本范围，接入时校验版本匹配；适配层演进保持向后兼容，存量资源在兼容期内继续可用'}
+  ]},
+  {type:'custom',name:'protoSynergy'},
+  {type:'alert',text:'协同价值：大模型提供全局优化能力，智能体专注本地化、实时性任务；MCP 与 A2A 协同形成「全局优化—局部执行—数据反馈」增强回路。'}
+ ])]);
+
+/* ---------- 合并梳理后的一级功能模块（与「生态汇聚」同级，保留全部原有能力为页内标签） ---------- */
+const rt=(id,i,name)=>T(name,PAGES[id].tabs[i].blocks);
+def('mcp-access','MCP资源与工具接入','统一接入 MCP 工具与模型/智能体/工具三类协议化资源，动态调配计算、存储、网络基础资源，规范协议握手、能力发现与会话调用',[
+ rt('mcp',0,'工具接入管理'),
+ rt('mcp',1,'协议化资源接入'),
+ rt('mcp-resource',0,'基础资源配置与管理'),
+ rt('mcp',2,'协议角色与会话调用')
+]);
+def('mcp-service','MCP服务构建与部署','预设农业场景服务模板与定制能力，支持一键/批量部署与初始化，以及水平垂直扩展和版本平滑升级',[
+ rt('mcp-template',0,'服务模板与定制'),
+ rt('mcp-deploy',0,'服务部署与启动'),
+ rt('mcp-scale',0,'服务扩展与升级')
+]);
+def('mcp-govern','MCP运行监控与治理','覆盖服务监控日志告警、安全认证与授权、请求处理与负载均衡、数据格式转换与适配，保障多智能体可信高效协同',[
+ rt('mcp-secgroup',0,'能力总览'),
+ rt('mcp-monitor',0,'监控 · 日志 · 告警'),
+ rt('mcp-auth',0,'认证 · 授权 · 凭据'),
+ rt('mcp-lb',0,'路由 · 均衡 · 缓存'),
+ rt('mcp-adapt',0,'转换规则与在线验证')
+]);
+def('a2a','A2A协议与协同机制','规范智能体间能力发现、任务管理与协作通信，并通过统一封装与协议互操作形成 MCP/A2A 协同增强回路',[
+ rt('protocol',0,'协议体系总览'),
+ rt('a2a',0,'能力发现与智能体接入'),
+ rt('a2a',1,'任务管理与协作通信'),
+ rt('proto-synergy',0,'协同架构与互操作')
+]);
+
+/* ---------- 模型实时感知 ---------- */
+def('sense','模型实时感知','通过意图识别、模型探测与效果监控构建实时感知、动态调整、持续验证的闭环链路，实现多模型精准匹配与动态调度',
+ [T('意图识别',()=>[
+  {type:'steps',title:'二级分层路由架构',items:[{t:'请求接收',d:'消息 + 路由配置标识'},{t:'语义解析',d:'提取任务领域与复杂度'},{t:'一级路由',d:'判别智能体/模型/工具'},{t:'二级路由',d:'成本/效果/均衡选模型'},{t:'结果输出',d:'分类结果 + 置信度'}]},
+  {type:'custom',name:'intentTest'}
+ ]),
+ T('模型探测',()=>[
+  {type:'cards',cols:3,items:[
+   {icon:'◈',title:'三维能力表征',desc:'从「能力、效能、难易」三个维度探测模型与智能体边界，形成细粒度三维探测数据，训练路由模型动态寻优'},
+   {icon:'⏱',title:'主动探测 + 被动采集',desc:'定期发送标准探测请求结合真实业务调用数据，采集 TTFT、端到端延迟、吞吐量与可用性'},
+   {icon:'⇄',title:'探测调度与滑动窗口',d:'按重要性差异化配置探测频率，分布式执行避开业务高峰；按 30 秒 / 1 小时 / 1 天窗口聚合',d2:''}
+  ]},
+  '<div class="card"><div class="card-t">探测时间窗口 <span class="sub">优先选择过去 30 秒内未出现重大中断的服务商</span></div><div class="tbl-filters">'+['过去30秒','过去1小时','过去1天'].map((t,i)=>`<button class="subtab ${i===0?'active':''}" onclick="$$('.subtab',this.parentElement).forEach(x=>x.classList.remove('active'));this.classList.add('active');toast('已切换探测窗口：${t}')">${t}</button>`).join('')+'</div></div>',
+  {type:'chart',id:'probeC',title:'核心探测指标趋势 · 首Token延迟 (ms)',type:'line',data:[{k:'T-6',v:192},{k:'T-5',v:186},{k:'T-4',v:178},{k:'T-3',v:205},{k:'T-2',v:184},{k:'T-1',v:179},{k:'当前',v:186}]},
+  renderTable({key:'probeT',title:'模型探测任务调度',cols:[{t:'探测对象',k:'m'},{t:'探测频率',k:'f'},{t:'TTFT',k:'ttft'},{t:'端到端延迟',k:'e2e'},{t:'吞吐量',k:'tps'},{t:'可用性',k:'up',bar:true,barMax:100},{t:'状态',k:'s',tag:true}],rows:MODELS.slice(0,6).map(m=>({m:m.id,f:m.status==='公开上线'?'10秒/次':'60秒/次',ttft:m.ttft+'ms',e2e:(m.ttft*6.4).toFixed(0)+'ms',tps:m.tps+' t/s',up:m.uptime,s:'正常'}))})
+ ]),
+ T('效果监控',()=>[
+  {type:'stat',cols:4,items:[{k:'模型性能统计',v:'全栈',d:'稳定性 / 场景适配度 / 成本预判'},{k:'调用明细',v:'单请求',d:'追溯扣费 / 排查报错 / 密钥安全'},{k:'多模态计量',v:'统一口径',d:'跨厂商统一账单'},{k:'质量告警',v:'闭环',d:'阈值触发 / 处置留痕'}]},
+  {type:'chart',id:'effC',title:'模型推理效果与服务质量趋势',type:'line',data:[{k:'周一',v:91},{k:'周二',v:92},{k:'周三',v:94},{k:'周四',v:93},{k:'周五',v:95},{k:'周六',v:96},{k:'周日',v:94}]},
+  {type:'custom',name:'evalRadar'},
+  {type:'alert',text:'反馈闭环：依托效果监控数据实时感知模型实际运行效果，动态调整路由策略与模型选择，持续验证调整效果，形成闭环优化迭代。'}
+ ]),
+ T('智能路由调度',()=>[
+  {type:'cards',cols:4,items:[
+   {icon:'¥',title:'成本优先',desc:'满足质量要求前提下优先选择成本最低的模型'},
+   {icon:'✦',title:'效果优先',desc:'优先保证生成效果与输出质量'},
+   {icon:'⚖',title:'均衡模式',desc:'在成本与效果之间动态权衡（默认）'},
+   {icon:'⌖',title:'指定模型',desc:'调用方直接指定特定模型，满足确定性场景'}
+  ]},
+  '<div class="card"><div class="card-t">供应商排序与筛选策略</div><div class="grid g2"><div><div class="field"><label>供应商排序规则</label><select class="select" style="width:100%"><option>延迟优先</option><option>吞吐量优先</option><option>价格优先</option><option>平衡</option></select></div><div class="field"><label>偏好预设（无代码动态更新）</label><select class="select" style="width:100%"><option>均衡 · preset-agri-balanced</option><option>效果优先 · preset-high-quality</option><option>成本优先 · preset-low-cost</option></select></div></div><div><div class="field"><label>六种供应商筛选方式</label><div>'+['按模型量化选择供应商','白名单 / 黑名单自定义','强制仅使用支持所有请求参数的供应商','按价格筛选供应商','筛选支持特定标头的模型','直接指定特定供应商端点'].map(t=>`<label style="display:block;font-weight:400;margin:3px 0"><input type="checkbox" checked> ${t}</label>`).join('')+'</div></div></div></div>',
+  {type:'custom',name:'routePref'}
+ ]),
+ T('性能保障与故障转移',()=>[{type:'custom',name:'failoverSim'}]),
+ T('数据隐私与安全合规',()=>[
+  {type:'switches',title:'数据政策与隐私设置（作为路由硬约束）',items:[
+   {t:'零数据留存（ZDR）筛选',d:'仅将请求路由至供应商不保留任何数据的模型',on:true},
+   {t:'自定义蒸馏筛选',d:'仅将请求路由至用户允许文本蒸馏的模型',on:false},
+   {t:'内容安全审核开关',d:'模型输出返回前经内容安全审核，不通过返回明确停止原因',on:true},
+   {t:'传输与存储加密',d:'加密通道传输，密钥与凭据加密存储，最小权限控制',on:true}
+  ]},
+  '<div class="card"><div class="card-t">供应商限制（黑白名单）</div><div class="tbl-filters"><button class="subtab active">白名单</button><button class="subtab">黑名单</button><button class="subtab">强制执行白名单</button></div><div style="margin-top:10px">'+SUPPLIER_DATA.map(s=>`<span class="chip ${s.zdr==='支持'?'sel':''}" onclick="this.classList.toggle('sel')">${s.name} ${s.zdr==='支持'?'· ZDR':''}</span>`).join('')+'</div></div>',
+  renderTable({key:'auditT',title:'合规审计日志（调用日志 / 密钥操作 / 权限变更 / 配置变更）',cols:[{t:'时间',k:'t'},{t:'操作人',k:'u'},{t:'模块',k:'m'},{t:'操作内容',k:'c'},{t:'结果',k:'r',tag:true}],rows:[
+   {t:'2026-12-24 14:20',u:'运营人员',m:'密钥管理',c:'停用密钥 ak-batch-03',r:'通过'},
+   {t:'2026-12-24 11:02',u:'平台管理员',m:'权限管理',c:'授予子企业A灰度模型权限',r:'通过'},
+   {t:'2026-12-23 17:45',u:'系统',m:'内容安全',c:'拦截 1 次不合规输出并返回停止原因',r:'通过'}
+  ]})]
+ ),
+ T('用户限流管理',()=>[
+  {type:'cards',cols:3,items:[
+   {icon:'⚖',title:'双维度限流',desc:'每分钟请求数（RPM）+ 每分钟输入/输出 Token 消耗（TPM），任一超限即触发限流'},
+   {icon:'▤',title:'六档限流策略',desc:'支持默认策略与特殊策略配置，隔离免费用户流量、削峰限流、可控并发、区分试用与生产流量'},
+   {icon:'⛨',title:'分级管控',desc:'按用户等级分配差异化配额与灰度模型权限，触发限流通常 1 分钟内恢复'}
+  ]},
+  renderTable({key:'rateT',title:'默认 / 特殊限流策略配置（六档）',cols:[{t:'用量等级',k:'lvl'},{t:'每分钟请求数 RPM',k:'rpm'},{t:'每分钟 Token 消耗 TPM',k:'tpm'},{t:'适用对象',k:'who'},{t:'操作',ops:[{t:'编辑',fn:"toast('限流策略编辑已保存并即时生效')"}]}],rows:[
+   {lvl:'L1 · 试用',rpm:20,tpm:'10,000',who:'默认用户 · 访客'},
+   {lvl:'L2 · 基础',rpm:100,tpm:'50,000',who:'默认用户 · 子企业成员'},
+   {lvl:'L3 · 标准',rpm:200,tpm:'100,000',who:'默认用户 · 应用开发者'},
+   {lvl:'L4 · 高级',rpm:500,tpm:'300,000',who:'默认用户 · 核心业务板块'},
+   {lvl:'L5 · 旗舰',rpm:1000,tpm:'800,000',who:'特殊策略 · 生产关键应用'},
+   {lvl:'L6 · 定制',rpm:'按协议',tpm:'按协议',who:'特殊策略 · 集团总部'}
+  ]}),
+  {type:'alert',text:'特殊策略优先于默认策略；额度调低提前通知；批量推理不受实时限流约束，按排队机制处理；限流计数按分钟滚动重置，网关侧实时执行。'}
+ ]),
+ T('服务架构支撑',()=>[
+  {type:'html',html:svgDiagram('control-data')},
+  {type:'alert',text:'数控分离架构：控制面集中部署于中心云池，负责路由策略计算、账号与密钥管理、计量计费与全局监控；数据面部署于全国分布式边缘节点，就近完成鉴权、智能路由、协议转换与流式传输，通过异步同步下发模型权重表与密钥校验规则，实现业务主链路零阻塞。'},
+  {type:'cards',cols:3,items:[
+   {icon:'▣',title:'接入网关',desc:'请求接入、身份认证、协议适配、限流控制、路由转发与计量记录六项职责'},
+   {icon:'⇄',title:'服务发现与配置管理',desc:'微服务实例自动注册与动态寻址，集中化配置支持灰度发布与快速回滚'},
+   {icon:'⇡',title:'弹性伸缩与运行监测',desc:'按实时负载自动扩缩容，监测实例数/请求量/时延/错误率/资源占用率'}
+  ]}
+ ]),
+ T('微服务功能规划与服务组件',()=>[
+  {type:'alert',text:'按控制面与数据面两个功能平面规划微服务；进一步划分为接入平面、调度平面、资源平面、运营平面与支撑平面五个功能平面，职责清晰、故障域隔离。'},
+  renderTable({key:'msT',title:'核心微服务组件清单（控制面 / 数据面）',filterField:'plane',filterOptions:['控制面','数据面'],cols:[{t:'功能平面',k:'plane',tag:true},{t:'微服务',k:'svc'},{t:'职责',k:'duty'}],rows:[
+   {plane:'控制面',svc:'routing-policy-service',duty:'策略与路由中心，负责路由权重计算、API Key 策略下发与配置变更'},
+   {plane:'控制面',svc:'account-resource-service',duty:'账号管理、资源 Endpoint 注册、全局流控配置与供应商管理'},
+   {plane:'控制面',svc:'billing-service',duty:'异步对账与花销统计'},
+   {plane:'控制面',svc:'portal-experience-service',duty:'Playground、用户偏好设置与接入文档'},
+   {plane:'控制面',svc:'ops-audit-service',duty:'风控封禁、并发等级调整、请求抽样审计'},
+   {plane:'数据面',svc:'region-gateway-service',duty:'无状态身份验证、IP 黑名单防护、限流拦截'},
+   {plane:'数据面',svc:'routing-inference-engine',duty:'意图解析、毫秒级查路由表决策、协议转换与长连接池管理'},
+   {plane:'数据面',svc:'llm-classification-service',duty:'一级路由（智能体路由）、二级路由（模型路由）'},
+   {plane:'数据面',svc:'llm-gaf-service',duty:'文本/图片/音频/视频多模态内容安全审核'},
+   {plane:'数据面',svc:'data-access-service',duty:'文件预处理（PDF/图片）与语义缓存读写'},
+   {plane:'数据面',svc:'telemetry-metering-agent',duty:'度量与计费消息上报'}
+  ]})]
+ ),
+ T('微服务调用关系与关键配置',()=>[
+  {type:'steps',title:'统一模型调用链路',items:[{t:'服务网关',d:'统一入口'},{t:'llm-api-service',d:'一级/二级路由'},{t:'调度中介',d:'并发控制与兜底'},{t:'安全审核',d:'GAF多模态审核'},{t:'协议适配',d:'供应商报文转换'},{t:'模型集群',d:'推理执行'},{t:'异步上报',d:'计量与数据同步'}]},
+  renderTable({key:'cfgT',title:'关键配置项与超时重试策略',cols:[{t:'配置项',k:'k'},{t:'当前值',k:'v'},{t:'类别',k:'c'},{t:'变更策略',k:'p'}],rows:[
+   {k:'推理类调用超时阈值',v:'30s',c:'超时策略',p:'灰度发布 / 支持回滚'},
+   {k:'管理类调用超时阈值',v:'5s',c:'超时策略',p:'灰度发布 / 支持回滚'},
+   {k:'重试次数与间隔',v:'2次 / 指数退避',c:'重试策略',p:'审核后生效'},
+   {k:'网关连接池容量',v:'2000',c:'容量配置',p:'审核后生效'},
+   {k:'实时限流阈值',v:'六档 RPM/TPM',c:'限流配置',p:'即时生效并留痕'},
+   {k:'模型清单与安全审核服务地址',v:'配置中心托管',c:'路由配置',p:'灰度发布 / 支持回滚'}
+  ]})
+ ])]);
+
+/* ---------- 推理服务标准工具链 ---------- */
+def('infer','推理服务标准工具链','以统一推理服务为核心，通过标准化接口屏蔽底层模型与框架差异，提供企业级 API 鉴权、多模型集成与系统管理',
+ [T('能力总览',()=>[
+  {type:'cards',cols:4,items:[
+   {icon:'⌘',title:'统一推理服务',desc:'标准化接口、多接口兼容、多模式支持',go:'uni-infer'},
+   {icon:'⚿',title:'API鉴权与调用',desc:'动态令牌鉴权、API服务能力、限流与调用管控',go:'api-auth'},
+   {icon:'◈',title:'调用多模型与服务集成',desc:'模型多样性、多推理框架、多厂商与智能体集成',go:'multi-model'},
+   {icon:'⛨',title:'系统管理',desc:'用户权限与运营管控、分级权限使用',go:'sysmgmt'}
+  ]},
+  {type:'html',html:svgDiagram('gateway')},
+  {type:'alert',text:'通过技术标准化、资源集约化与安全体系化，解决农业 AI 应用开发碎片化、安全性低、响应慢的痛点，形成训练、部署、应用一站式闭环。'}
+ ])]);
+
+/* ---------- 统一推理服务 ---------- */
+def('uni-infer','统一推理服务','定义标准化推理接口，屏蔽底层模型与框架差异，支持实时/批量推理与全模态调用',
+ [T('标准化接口',()=>[
+  {type:'steps',title:'标准化推理调用八环节',items:[{t:'请求接收',d:'统一接口地址'},{t:'认证鉴权',d:'动态令牌'},{t:'参数校验',d:'字段路径校验'},{t:'路由调度',d:'意图与模型选择'},{t:'协议转换',d:'供应商报文适配'},{t:'模型调用',d:'故障转移重试'},{t:'响应标准化',d:'统一结构'},{t:'计量记录',d:'Token统计'}]},
+  {type:'cards',cols:3,items:[
+   {icon:'⌘',title:'统一传参',desc:'模型选择、供应商选择、采样参数与流式控制标准化；通过预设标识引用偏好预设，一套配置全应用复用'},
+   {icon:'◈',title:'三层差异屏蔽',desc:'模型层统一标识体系 · 框架层统一接口形态 · 服务层统一响应结构'},
+   {icon:'⛨',title:'统一命名与兼容',desc:'模型标识采用「开发商 + 模型名称」规则；流式与非流式共用同一接口地址，规范向后兼容'}
+  ]},
+  {type:'code',title:'统一推理请求 / 响应示例',code:`POST /v1/chat/completions\n{\n  "model": "moma-agri-72b",\n  "messages": [{"role": "user", "content": "Explain nitrogen topdressing"}],\n  "temperature": 0.3,\n  "stream": false,\n  "routing": {"strategy": "balanced", "provider_sort": "latency"}\n}\n\n// Response\n{"id":"chatcmpl-8f3a", "model":"moma-agri-72b",\n "choices":[{"message":{"role":"assistant","content":"..."},"finish_reason":"stop"}],\n "usage":{"prompt_tokens":28,"completion_tokens":96,"total_tokens":124}}`}
+ ]),
+ T('多接口兼容',()=>[
+  {type:'cards',cols:3,items:[
+   {icon:'⌘',title:'基础语言模型接口',desc:'对话、Anthropic Messages、多轮对话、深度思考、函数调用、查询模型列表'},
+   {icon:'◈',title:'多模态模型接口',desc:'图片理解、视频理解、图片生成、视频生成、视频生成任务创建/查询/取消'},
+   {icon:'▣',title:'聚合与文件接口',desc:'多模型选择、问题分类、统一调用；文件上传、下载与详情查询'}
+  ]},
+  {type:'alert',text:'适配开放接口协议、主流对话接口协议等，双向转换：对调用方以原生协议形态暴露，对供应商统一转换为内部标准格式；主流开源工具与智能体开发框架仅需调整接口地址与密钥即可平滑迁移。'}
+ ]),
+ T('多模式支持',()=>[
+  {type:'cards',cols:2,items:[
+   {icon:'⚡',title:'实时推理模式',desc:'即时调度并返回结果，支持流式（按进度逐步推送）与非流式（一次性返回），适用于农技问答、咨询对话等交互式应用'},
+   {icon:'▤',title:'批量推理模式',desc:'离线批量处理，按排队机制调度，不受实时限流约束；支持任务提交、状态查询、结果获取与取消，计量口径与实时推理一致'}
+  ]},
+  renderTable({key:'batchT',title:'批量推理任务列表',toolbar:'<button class="btn btn-sm btn-primary" onclick="createBatchTask()">+ 创建批量推理任务</button>',cols:[{t:'任务名称',k:'n'},{t:'模型',k:'m'},{t:'输入文件',k:'f'},{t:'进度',k:'p',bar:true,barMax:100},{t:'状态',k:'s',tag:true},{t:'创建时间',k:'t'}],rows:[
+   {n:'历史农田问答批量标注',m:'agri-crop-13b',f:'batch_1208.jsonl',p:100,s:'已完成',t:'2026-12-24 09:12'},
+   {n:'病虫害知识库问答生成',m:'moma-agri-72b',f:'pest_qa_5k.jsonl',p:64,s:'执行中',t:'2026-12-24 13:40'},
+   {n:'作物长势历史数据分析',m:'agri-crop-13b',f:'growth_2026.jsonl',p:0,s:'待验证',t:'2026-12-24 14:15'}
+  ]}),
+  {type:'alert',text:'文件规格：100MB 以内 .jsonl 文件，每行一个 JSON 请求，请求数不超过 5 万条；多模态聚合覆盖语言、文图、视频、语音生成/识别、嵌入与重排序模型。'}
+ ])]);
+function createBatchTask(){openModal('创建批量推理任务',`<div class="field"><label>任务名称</label><input class="input" id="btName" value="农田咨询批量推理" style="width:100%"></div>
+<div class="field"><label>选择模型</label><select class="select" style="width:100%"><option>agri-crop-13b</option><option>moma-agri-72b</option></select></div>
+<div class="field"><label>最长等待时间</label><select class="select" style="width:100%"><option>1 天</option><option>3 天</option><option>7 天</option><option>14 天</option></select></div>
+<div class="field"><label>上传数据文件（.jsonl，100MB 内，≤5万条）</label><input type="file" class="input" style="width:100%"></div>
+<div class="alert">提交后不可修改；从任务创建时间开始计时，超时未全部完成将分别返回结果文件和错误文件。</div>`,
+`<button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="closeModal();toast('批量推理任务创建成功，正在校验数据文件')">提交任务</button>`)}
+
+/* ---------- API鉴权与调用 ---------- */
+def('api-auth','API鉴权与调用','动态时效令牌与三层密钥体系提供企业级安全保障，提供模型/知识助手/问答三类 API 服务与限流管控',
+ [T('鉴权能力',()=>[
+  {type:'cards',cols:3,items:[
+   {icon:'⚿',title:'调用密钥',desc:'终端用户调用模型服务的凭证，支持积分限额、有效期与绑定密钥设置'},
+   {icon:'⚙',title:'密钥设置',desc:'绑定配置，支持积分/调用次数/令牌数限额类型及模型、供应商范围限制'},
+   {icon:'⛨',title:'管理密钥',desc:'通过接口新增与管理调用密钥，支撑管理员对基础用户密钥的运维'}
+  ]},
+  {type:'custom',name:'tokenGen'},
+  {type:'custom',name:'apiKeys'},
+  {type:'alert',text:'未携带密钥或密钥无效的请求一律拒绝，不存在匿名调用通道；密钥创建后仅完整展示一次，停用即时生效且不可逆；网关侧毫秒级校验，鉴权结果参与路由硬约束。'}
+ ]),
+ T('API服务能力',()=>[
+  {type:'cards',cols:3,items:[
+   {icon:'⌘',title:'模型服务 API',desc:'通用大模型与农业行业大模型按需调用，可指定 temperature 等参数控制专业度'},
+   {icon:'▤',title:'知识助手 API',desc:'封装农业知识图谱查询能力，自然语言检索《农作物病虫害防治条例》等权威资料'},
+   {icon:'❖',title:'问答 API',desc:'端到端一体化农技咨询方案，内置多轮对话管理与上下文跟踪'}
+  ]},
+  {type:'alert',text:'六类接口服务：基础语言模型服务 · 多模态模型服务 · 密钥管理服务 · 场景类服务（联网搜索）· 会话服务 · 文件服务；支持流式输出、函数调用、会话上下文管理与文件处理。'}
+ ]),
+ T('限流与调用管控',()=>[
+  {type:'cards',cols:2,items:[
+   {icon:'⚖',title:'双维度独立判定',desc:'每分钟请求数（RPM）与每分钟输入+输出 Token 消耗总量（TPM）同时生效，任一超限返回 429 与重试建议'},
+   {icon:'▤',title:'分级限额与用量联动',desc:'默认策略与特殊策略差异化配置，用量达到阈值推送预警，批量推理按排队机制处理'}
+  ]},
+  {type:'chart',id:'rateC',title:'近 1 小时 RPM / TPM 实时用量',type:'line',data:[{k:'13:00',v:42},{k:'13:10',v:58},{k:'13:20',v:73},{k:'13:30',v:81},{k:'13:40',v:64},{k:'13:50',v:52},{k:'14:00',v:68}]},
+  {type:'alert',text:'限流判定在调用链路入口实时执行，对全部调用通道统一生效；计数按分钟周期滚动重置；特殊策略优先于默认策略；额度调低提前通知相关用户。'}
+ ])]);
+
+/* ---------- 调用多模型与服务集成 ---------- */
+def('multi-model','调用多模型与服务集成','汇聚开源、商业通用、农业专用大模型及智能化小模型，适配多推理框架与多厂商，支持智能体服务集成与业务编排',
+ [T('模型多样性及模态丰富性',()=>[
+  {type:'cards',cols:4,items:[
+   {icon:'⌘',title:'语言模型',desc:'文本生成与理解，支撑农业知识问答与方案生成'},
+   {icon:'◈',title:'图像模型',desc:'图像理解与生成，支撑作物病虫害识别与图谱制作'},
+   {icon:'▣',title:'视频 / 语音模型',desc:'视频理解与生成、语音识别与合成，支撑田间影像分析与农户语音交互'},
+   {icon:'⇄',title:'嵌入 / 重排序',desc:'文本向量化与检索结果优化，提升知识应用准确性'}
+  ]},
+  {type:'custom',name:'modelPlaza'}
+ ]),
+ T('多推理框架适配',()=>[
+  {type:'alert',text:'不绑定特定推理实现：无论推理厂商、云服务商、开源推理平台或自有资源池，只要实现开放兼容标准接口，即可通过「注册供应商 → 管理模型 → 注册/绑定模型」三步完成接入。'},
+  {type:'cards',cols:4,items:[
+   {icon:'▣',title:'MindIE',desc:'适配插件封装请求转换、响应解析与异常映射'},
+   {icon:'◈',title:'MindSpore',desc:'参数体系映射与流式协议统一封装'},
+   {icon:'⌘',title:'PaddlePaddle',desc:'兼容主流框架训练产出的模型服务'},
+   {icon:'⇄',title:'开放标准接入',desc:'插件化扩展，新增框架不影响既有通道，转换附加耗时低毫秒级'}
+  ]},
+  {type:'kv',title:'四层框架差异屏蔽',items:[['请求格式','不同框架请求报文结构由适配层统一转换'],['参数体系','采样参数映射至各框架对应参数，特有参数扩展透传'],['输出结构','各框架推理输出统一转换为标准响应'],['流式协议','各框架流式输出统一封装为标准流式格式']]}
+ ]),
+ T('多厂商模型集成',()=>[
+  {type:'alert',text:'统一模型标识、统一调用接口、统一计量口径「三个统一」实现多厂商聚合；保留厂商级端点、认证、价格与稳定性差异化管理能力。'},
+  renderTable({key:'vendorT',title:'多厂商模型集成清单',cols:[{t:'供应商',k:'name'},{t:'模型数',k:'models'},{t:'接入协议',k:'proto'},{t:'价格策略',k:'price'},{t:'零数据留存',k:'zdr'},{t:'服务状态',k:'status',tag:true}],rows:SUPPLIER_DATA.map((s,i)=>({...s,proto:['开放接口协议','开放接口协议','火山引擎协议','磐智平台适配'][i],price:'按 Token 动态定价',status:'启用'}))}),
+  {type:'custom',name:'supplierWizard'}
+ ]),
+ T('智能体服务集成与协同调度',()=>[
+  {type:'custom',name:'serviceOrchestration'},
+  {type:'alert',text:'支持符合 A2A 规范的智能体按地址接入，与模型、工具统一纳入资源管理，通过路由配置按「目标能力 → 备选能力 → 兜底模型」机制统一调度；支持智能体调用统计与排行、按单位的智能体排行。'},
+  renderTable({key:'agentRankT',title:'智能体调用统计与排行',cols:[{t:'排名',k:'r'},{t:'智能体',k:'n'},{t:'调用次数',k:'c'},{t:'Token 消耗',k:'tok'},{t:'成功率',k:'ok',bar:true,barMax:100}],rows:[
+   {r:1,n:'植保决策智能体',c:'318,920',tok:'2.08亿',ok:99.6},
+   {r:2,n:'虫情监测智能体',c:'246,180',tok:'1.42亿',ok:99.8},
+   {r:3,n:'水肥调控智能体',c:'182,440',tok:'0.96亿',ok:99.4},
+   {r:4,n:'气象预警智能体',c:'128,360',tok:'0.64亿',ok:99.9}
+  ]})]
+ )]);
+
+/* ---------- 系统管理 ---------- */
+def('sysmgmt','系统管理','用户权限与运营管控、分级权限使用，形成全周期支持与闭环管控体系',
+ [T('用户权限与运营管控',()=>[
+  {type:'cards',cols:4,items:[
+   {icon:'⛨',title:'平台管理员',desc:'平台级配置、账号风控封禁、并发等级调整、大额充值审核',action:"setRole('平台管理员')",active:STATE.role==='平台管理员'},
+   {icon:'▤',title:'运营人员',desc:'资源运营、供应商纳管、质量处置、全局路由权重与黑名单',action:"setRole('运营人员')",active:STATE.role==='运营人员'},
+   {icon:'⌘',title:'应用开发者',desc:'调用模型服务、管理自身应用与密钥、查看使用统计',action:"setRole('应用开发者')",active:STATE.role==='应用开发者'},
+   {icon:'◈',title:'访客',desc:'仅浏览公开的模型服务信息',action:"setRole('访客')",active:STATE.role==='访客'}
+  ]},
+  {type:'custom',name:'roleMatrix'},
+  renderTable({key:'opAuditT',title:'审计日志（平台所有模块关键操作）',cols:[{t:'时间',k:'t'},{t:'操作人',k:'u'},{t:'模块',k:'m'},{t:'操作内容',k:'c'},{t:'结果',k:'r',tag:true}],rows:[
+   {t:'2026-12-24 14:12',u:'平台管理员',m:'运营管控',c:'调整用户「子企业A」并发等级至 L3',r:'通过'},
+   {t:'2026-12-24 11:30',u:'运营人员',m:'供应商管理',c:'供应商「生态伙伴B」模型端点信息变更审核',r:'通过'},
+   {t:'2026-12-24 10:05',u:'运营人员',m:'全局路由',c:'临时下调故障供应商流量权重至 0',r:'通过'},
+   {t:'2026-12-23 18:22',u:'系统',m:'请求审计',c:'抽样监控发现异常高频请求，已触发风控预警',r:'驳回'}
+  ]}),
+  {type:'alert',text:'权限变更须经审批后生效，全部管控操作留痕（操作人、操作时间、操作内容）；越权访问一律拒绝并记录安全日志。'}
+ ]),
+ T('分级权限使用',()=>[
+  {type:'custom',name:'roleGuard'},
+  {type:'custom',name:'orgTree'},
+  {type:'cards',cols:3,items:[
+   {icon:'⛨',title:'角色分级',desc:'平台管理员 / 运营人员 / 应用开发者 / 访客，决定功能可见范围，不可用功能不展示、不可达'},
+   {icon:'▤',title:'用量等级分级',desc:'依据业务规模与使用历史评定，决定调用限额与资源优先级'},
+   {icon:'⇄',title:'权限申请与审批',desc:'用户说明权限范围与用途，审批通过后即时生效并通知，全程留痕可查'}
+  ]}
+ ])]);
+
+/* ============ Render Engine ============ */
+function getBlocks(block){
+  if(typeof block==='function')return block();
+  if(Array.isArray(block))return block;
+  if(typeof block==='string')return [block];
+  if(block&&block.type)return [block];
+  return [];
+}
+function renderPage(){
+  const id=STATE.page,node=NODE_MAP[id]||NODE_MAP.home,pg=PAGES[id]||PAGES.home;
+  const bc=[];let cur=node;while(cur){bc.unshift(cur);cur=NODE_MAP[cur.parent]}
+  const crumb=`<div class="crumb">${bc.map((n,i)=>`<span onclick="go('${n.id}')" class="${i===bc.length-1?'bold':''}" style="${i===bc.length-1?'color:var(--ink)':''}">${esc(n.name)}</span>`).join('<span style="color:#bcc9d4">›</span>')}</div>`;
+  const tabs=pg.tabs||[];
+  STATE.tab=Math.min(STATE.tab,tabs.length-1);
+  const subtabBlocks=getBlocks(tabs[STATE.tab]?.blocks);
+  let sectionHtml='';
+  let currentSubtab=STATE.subtab;
+  const firstFn=typeof subtabBlocks[0]==='function'||Array.isArray(subtabBlocks[0]);
+  if(subtabBlocks[0]&&subtabBlocks[0].type==='subtabs'){
+    const labels=subtabBlocks[0].tabs||[];currentSubtab=Math.min(STATE.subtab,labels.length-1);
+    sectionHtml+=`<div class="subtabs">${labels.map((l,i)=>`<div class="subtab ${i===currentSubtab?'active':''}" onclick="STATE.subtab=${i};renderPage()">${esc(l)}</div>`).join('')}</div>`;
+    const content=subtabBlocks[currentSubtab+1];
+    sectionHtml+=renderBlocks(getBlocks(content));
+  }else{
+    subtabBlocks.forEach(b=>{sectionHtml+=renderBlocks(getBlocks(b))});
+  }
+  $('#page').innerHTML=crumb+
+    (id==='home'?'':`<div class="page-head"><div><div class="page-title">${esc(pg.title)}</div><div class="page-desc">${esc(pg.desc)}</div></div></div>`)+
+    (tabs.length>1?`<div class="tabs">${tabs.map((t,i)=>`<div class="tab ${i===STATE.tab?'active':''}" onclick="STATE.tab=${i};STATE.subtab=0;renderPage()">${esc(t.name)}</div>`).join('')}</div>`:'')+
+    sectionHtml;
+  gateByRole();
+}
+/* Custom widget aliases */
+window.widget_gatewayDiagram=()=>svgDiagram('gateway');
+window.widget_modelPlaza=widget_modelPlaza;
+window.widget_playground=widget_playground;
+window.widget_apiKeys=widget_apiKeys;
+window.widget_routePref=widget_routePref;
+window.widget_usageStats=widget_usageStats;
+window.widget_supplierWizard=widget_supplierWizard;
+window.widget_evalRadar=widget_evalRadar;
+window.widget_mcpTools=widget_mcpTools;
+window.widget_intentTest=widget_intentTest;
+window.widget_failoverSim=widget_failoverSim;
+window.widget_a2aCards=widget_a2aCards;
+window.widget_a2aTasks=widget_a2aTasks;
+window.widget_protoSynergy=widget_protoSynergy;
+window.widget_convertTest=widget_convertTest;
+window.widget_batchDeploy=widget_batchDeploy;
+window.widget_tokenGen=widget_tokenGen;
+window.widget_orgTree=widget_orgTree;
+window.widget_serviceOrchestration=widget_serviceOrchestration;
+window.widget_roleMatrix=widget_roleMatrix;
+window.widget_roleGuard=widget_roleGuard;
+
+/* Init */
+(function init(){
+  const hash=location.hash.replace(/^#\//,'');
+  const start=NODE_MAP[hash]&&!NODE_MAP[hash].children?hash:'home';
+  go(start);
+})();
+</script>
+</body>
+</html>
