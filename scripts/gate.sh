@@ -6,11 +6,11 @@
 set -Eeuo pipefail
 export PATH=/usr/local/go/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 # 清理上次门禁/自测遗留的测试服务，避免端口被旧后端占用而连到旧 DB
-pkill -9 -f 'moma-backend' 2>/dev/null || true
-pkill -9 -f 'moma-server' 2>/dev/null || true
-pkill -9 -f 'uvicorn.*28070' 2>/dev/null || true
-pkill -9 -f 'uvicorn.*28071' 2>/dev/null || true
-pkill -9 -f 'gate_static_server.py' 2>/dev/null || true
+pkill -9 -f 'moma-backend' 2>/dev/null || :
+pkill -9 -f 'moma-server' 2>/dev/null || :
+pkill -9 -f 'uvicorn.*28070' 2>/dev/null || :
+pkill -9 -f 'uvicorn.*28071' 2>/dev/null || :
+pkill -9 -f 'gate_static_server.py' 2>/dev/null || :
 sleep 1
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
