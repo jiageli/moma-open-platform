@@ -535,3 +535,55 @@ func TestSystemApprovalAndPersistence(t *testing.T) {
 		t.Fatalf("created org not persisted: %d %s", rec.Code, rec.Body.String())
 	}
 }
+
+func TestSecurityIsolationAndTokenNonce(t *testing.T) {
+	env := newTestEnv(t, "ok")
+	// Token signatures must differ for same key/TTL/replay protection.
+	keyBody := map[string]any{"name": "安全测试密钥", "appName": "安全测试应用", "scopeModels": []string{"全部公开模型"}, "scopeSuppliers": []string{"全部可信供应商"}, "limitType": "token", "limitValue": 1000000, "period": "day"}
+	code, resp := env.request("POST", "/moma/api/v1/api-keys", "", keyBody)
+	requireStatus(t, code, 201, resp, "create security key")
+	created := dataOf(t, resp)
+	keyID, _ := created["id"].(string)
+	secret, _ := created["signingSecret"].(string)
+	code, r1 := env.request("POST", "/moma/api/v1/api-auth/tokens", "", map[string]any{"keyId": keyID, "signingSecret": secret, "ttlSec": 300})
+	requireStatus(t, code, 200, r1, "token 1")
+	code, r2 := env.request("POST", "/moma/api/v1/api-auth/tokens", "", map[string]any{"keyId": keyID, "signingSecret": secret, "ttlSec": 300})
+	requireStatus(t, code, 200, r2, "token 2")
+	a1, _ := dataOf(t, r1)["authorization"].(string)
+	a2, _ := dataOf(t, r2)["authorization"].(string)
+	if a1 == "" || a1 == a2 {
+		t.Fatalf("tokens must use unique nonce/signature: %q vs %q", a1, a2)
+	}
+	// Developer cannot see/disable seed keys or other token history.
+	code, resp = env.request("GET", "/moma/api/v1/api-keys", "developer", nil)
+	requireStatus(t, code, 200, resp, "developer key list")
+	raw, _ := json.Marshal(resp)
+	if strings.Contains(string(raw), "ak-prod-01") {
+		t.Fatalf("developer can see other keys: %s", raw)
+	}
+	code, resp = env.request("POST", "/moma/api/v1/api-keys/ak-prod-01/disable", "developer", map[string]any{})
+	requireStatus(t, code, 403, resp, "developer disable other key")
+	code, resp = env.request("GET", "/moma/api/v1/api-auth/token-history?keyId=ak-prod-01", "developer", nil)
+	requireStatus(t, code, 403, resp, "developer token history other key")
+	code, resp = env.request("GET", "/moma/api/v1/usage/stats?range=7d", "developer", nil)
+	requireStatus(t, code, 200, resp, "developer usage")
+	if calls, _ := dataOf(t, resp)["calls"].(float64); calls != 0 {
+		t.Fatalf("developer should not see platform-wide usage, got calls=%v", calls)
+	}
+	// Guest public boundary.
+	code, resp = env.request("GET", "/moma/api/v1/suppliers", "guest", nil)
+	requireStatus(t, code, 403, resp, "guest suppliers")
+	code, resp = env.request("GET", "/moma/api/v1/models/agri-video-gen/versions", "guest", nil)
+	requireStatus(t, code, 403, resp, "guest gray versions")
+	// Ops cannot edit critical configs.
+	code, resp = env.request("PUT", "/moma/api/v1/configs/probe_frequency_public_sec", "ops", map[string]any{"value": 10, "reason": "test"})
+	requireStatus(t, code, 403, resp, "ops config put")
+	// Infer requires Authorization.
+	code, resp = env.request("POST", "/moma/api/v1/infer/chat", "", map[string]any{"model": "moma-agri-72b", "messages": []any{map[string]any{"role": "user", "content": "hi"}}})
+	requireStatus(t, code, 401, resp, "infer without auth")
+	// Developer cannot operate platform MCP services/templates.
+	code, resp = env.request("POST", "/moma/api/v1/mcp/services/svc-miaoqing/scale", "developer", map[string]any{"type": "horizontal", "instances": 10})
+	requireStatus(t, code, 403, resp, "developer scale platform service")
+	code, resp = env.request("POST", "/moma/api/v1/mcp/templates", "developer", map[string]any{"name": "越权 preset", "scenario": "种植监测", "kind": "preset", "description": "x"})
+	requireStatus(t, code, 403, resp, "developer create preset")
+}
