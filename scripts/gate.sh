@@ -4,6 +4,7 @@
 # 覆盖: 契约/种子/红线/Go/Svelte/AI pytest/V1.8.4/真实 AI 三类/无 Key 降级/API 动线/
 #       重启持久/密钥扫描/浏览器 1440-1920-390。
 set -Eeuo pipefail
+export PATH=/usr/local/go/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
