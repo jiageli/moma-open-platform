@@ -196,6 +196,7 @@ class LLMClient:
         latency_ms: int,
         ttft_ms: int,
         attempts: int,
+        allow_empty_content: bool = False,
     ) -> LLMOutcome:
         try:
             data = json.loads(body.decode("utf-8", errors="replace"))
@@ -233,23 +234,31 @@ class LLMClient:
         first = choices[0] if isinstance(choices[0], dict) else {}
         message = first.get("message") if isinstance(first.get("message"), dict) else {}
         content = message.get("content")
+        usage = normalize_usage(data.get("usage"))
+        finish_reason = str(first.get("finish_reason") or "stop")
+        empty_accepted = allow_empty_content and usage["totalTokens"] > 0 and finish_reason in ("length", "stop")
         if content is None:
-            return self._error(
-                "invalid_response",
-                "上游模型响应缺少 choices[0].message.content",
-                latency_ms=latency_ms,
-                attempts=attempts,
-            )
+            if empty_accepted:
+                content = ""
+            else:
+                return self._error(
+                    "invalid_response",
+                    "上游模型响应缺少 choices[0].message.content",
+                    latency_ms=latency_ms,
+                    attempts=attempts,
+                )
         if not isinstance(content, str):
             content = str(content)
         if not content.strip():
-            return self._error(
-                "empty_reply",
-                "上游模型返回空回复",
-                latency_ms=latency_ms,
-                attempts=attempts,
-            )
-        usage = normalize_usage(data.get("usage"))
+            if empty_accepted:
+                content = ""
+            else:
+                return self._error(
+                    "empty_reply",
+                    "上游模型返回空回复",
+                    latency_ms=latency_ms,
+                    attempts=attempts,
+                )
         if usage["totalTokens"] <= 0:
             return self._error(
                 "missing_usage",
@@ -259,7 +268,6 @@ class LLMClient:
                 actual_model=redact_text(data.get("model") or "", self.settings.api_key),
             )
         model = str(data.get("model") or "").strip() or self.settings.model
-        finish_reason = str(first.get("finish_reason") or "stop")
         return LLMOutcome(
             ok=True,
             content=content,
@@ -333,6 +341,7 @@ class LLMClient:
                             latency_ms=latency,
                             ttft_ms=min(ttft, latency),
                             attempts=attempts,
+                            allow_empty_content=allow_empty_content,
                         )
                     finally:
                         await response.aclose()
@@ -353,6 +362,7 @@ class LLMClient:
                     latency_ms=latency,
                     ttft_ms=latency,
                     attempts=attempts,
+                    allow_empty_content=allow_empty_content,
                 )
         except httpx.TimeoutException:
             latency = max(1, self._elapsed_ms(started))
