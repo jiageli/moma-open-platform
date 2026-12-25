@@ -1,6 +1,6 @@
 {
   "app": "http://127.0.0.1:28077/moma/",
-  "startedAt": "2026-12-25T05:51:16.429Z",
+  "startedAt": "2026-12-25T07:56:18.810Z",
   "checks": [
     "[1440] Header 存在",
     "[1440] 模块树/移动菜单存在",
@@ -208,7 +208,7 @@
     "角色切换平台管理员：系统管理菜单可见",
     "浏览器模型在线试用调用真实 AI 成功（ok/degraded=false/needsReview=true）",
     "浏览器在线试用展示真实模型回复（非静态假回复）",
-    "浏览器在线试用展示耗时/token/需人工复核（实际模型 DeepSeek-V4.1-Flash 耗时 2530ms Token 321（输入 216 / 输出 105） 状态 成功 降级 否 需人工复核 是）",
+    "浏览器在线试用展示耗时/token/需人工复核（实际模型 DeepSeek-V4.1-Flash 耗时 3096ms Token 327（输入 216 / 输出 111） 状态 成功 降级 否 需人工复核 是）",
     "浏览器意图/路由预演调用真实 AI 成功",
     "浏览器意图/路由预演展示意图/置信度/推荐依据",
     "浏览器路由预演未假称调用外部智能体",
@@ -229,15 +229,15 @@
   ],
   "failures": [],
   "screenshots": [
-    "pw/moma-evidence/home-1440.png",
-    "pw/moma-evidence/home-1920.png",
-    "pw/moma-evidence/home-390.png",
-    "pw/moma-evidence/ai-trial.png",
+    "pw/moma-evidence2/home-1440.png",
+    "pw/moma-evidence2/home-1920.png",
+    "pw/moma-evidence2/home-390.png",
+    "pw/moma-evidence2/ai-trial.png",
     "evidence/browser/ai-intent.png",
     "evidence/browser/ai-probe.png"
   ],
-  "finishedAt": "2026-12-25T05:52:48.891Z",
-  "codeCommit": "bbb3c681d2ec31dd326afb141d01756654144646",
-  "codeCommitShort": "bbb3c68",
-  "verifiedBy": "fresh Playwright/Chromium run at 2026-12-25T13:51+08 on current code (psp-pw host browser)"
+  "finishedAt": "2026-12-25T07:57:55.992Z",
+  "codeCommit": "4f96d5e47cc839e811f7cf4be7e37ebc14848662",
+  "codeCommitShort": "4f96d5e",
+  "verifiedBy": "fresh Playwright/Chromium run at 2026-12-25T16:00+08 after P1-P7 fixes"
 }
