@@ -1,0 +1,6 @@
+{
+ "codeCommit": "dafa648b1962912dffed71493f2848b58958fb53",
+ "note": "evidence commit 仅修改 test-report.md 与 test-evidence.json，代码内容与被测提交一致",
+ "generatedAt": "2026-12-25T15:00:04+08:00",
+ "evidenceCommit": "8f91142e9f805a3a5469cd2222e3e646a4cd3965"
+}
