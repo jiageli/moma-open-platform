@@ -3,7 +3,26 @@
   "dataBaseline": "演示数据 · 2026-12",
   "demoData": true,
   "source": "docs/prototypes/MoMA开放平台_原型.html",
-  "description": "MoMA 开放平台演示种子：模型、供应商、调用密钥、意图规则、MCP 工具、A2A 智能体与任务、角色权限。所有模型指标、调用与日志数值均为演示数据；模型在线试用/意图路由/模型探测通过真实 DeepSeek-V4.1-Flash 调用。",
-  "boundaries": ["演示数据", "真实模型推理", "需人工复核"],
-  "files": ["models.json", "suppliers.json", "api_keys.json", "intents.json", "mcp_tools.json", "a2a_agents.json", "a2a_tasks.json", "roles.json"]
+  "description": "MoMA 开放平台演示种子：模型、供应商、调用密钥（脱敏）、意图规则、MCP 工具、A2A 智能体与任务、角色权限，以及基于原型真实内容补充的组织/成员/权限矩阵/模板/凭据/转换规则/限流/探测调度/审批/审计/编排/部署/告警/路由偏好/关键配置。所有模型指标、调用与日志数值均为演示数据；模型在线试用/意图路由/模型探测通过真实 DeepSeek-V4.1-Flash 调用。既有种子口径不变，补充文件仅增加演示基础数据。",
+  "boundaries": [
+    "演示数据",
+    "真实模型推理",
+    "需人工复核"
+  ],
+  "files": [
+    "models.json",
+    "suppliers.json",
+    "api_keys.json",
+    "intents.json",
+    "mcp_tools.json",
+    "a2a_agents.json",
+    "a2a_tasks.json",
+    "roles.json",
+    "prototype-extra.json"
+  ],
+  "supplemental": {
+    "file": "prototype-extra.json",
+    "demoData": true,
+    "source": "docs/prototypes/MoMA开放平台_原型.html"
+  }
 }

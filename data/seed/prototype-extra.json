@@ -1,0 +1,786 @@
+{
+  "demoData": true,
+  "dataBaseline": "演示数据 · 2026-12",
+  "source": "docs/prototypes/MoMA开放平台_原型.html",
+  "description": "基于原型真实页面内容补充的演示种子（组织/成员/权限矩阵/模板/凭据/转换规则/限流/探测调度/审批/审计/编排/部署/告警/路由偏好/关键配置）。用于演示与初始数据，不代表真实运行指标；真实模型推理见模型在线试用/意图路由/模型探测。",
+  "boundaries": [
+    "演示数据",
+    "真实模型推理",
+    "需人工复核"
+  ],
+  "orgs": [
+    {
+      "id": "org-hq",
+      "parentId": null,
+      "name": "集团总部",
+      "type": "集团总部",
+      "adminUser": "董孟伟",
+      "members": 0,
+      "authorizedModels": 9,
+      "quotaModels": 9,
+      "quotaTokens": 100000000,
+      "level": "L6"
+    },
+    {
+      "id": "org-agri",
+      "parentId": "org-hq",
+      "name": "农业种植核心业务板块",
+      "type": "核心业务板块",
+      "adminUser": "张工",
+      "members": 0,
+      "authorizedModels": 8,
+      "quotaModels": 8,
+      "quotaTokens": 50000000,
+      "level": "L4"
+    },
+    {
+      "id": "org-pilot-a",
+      "parentId": "org-agri",
+      "name": "中试基地子企业 A",
+      "type": "子企业",
+      "adminUser": "王工",
+      "members": 18,
+      "authorizedModels": 6,
+      "quotaModels": 6,
+      "quotaTokens": 10000000,
+      "level": "L3"
+    },
+    {
+      "id": "org-pilot-b",
+      "parentId": "org-agri",
+      "name": "中试基地子企业 B",
+      "type": "子企业",
+      "adminUser": "赵工",
+      "members": 12,
+      "authorizedModels": 4,
+      "quotaModels": 4,
+      "quotaTokens": 8000000,
+      "level": "L2"
+    },
+    {
+      "id": "org-research",
+      "parentId": "org-hq",
+      "name": "科研分析板块",
+      "type": "核心业务板块",
+      "adminUser": "李工",
+      "members": 9,
+      "authorizedModels": 4,
+      "quotaModels": 4,
+      "quotaTokens": 20000000,
+      "level": "L4"
+    }
+  ],
+  "users": [
+    {
+      "username": "admin",
+      "displayName": "董孟伟",
+      "orgId": "org-hq",
+      "role": "平台管理员",
+      "usageLevel": "L6",
+      "modelScope": [
+        "全部公开模型"
+      ],
+      "status": "启用"
+    },
+    {
+      "username": "zhanggong",
+      "displayName": "张工",
+      "orgId": "org-agri",
+      "role": "运营人员",
+      "usageLevel": "L4",
+      "modelScope": [
+        "全部公开模型"
+      ],
+      "status": "启用"
+    },
+    {
+      "username": "ligong",
+      "displayName": "李工",
+      "orgId": "org-research",
+      "role": "应用开发者",
+      "usageLevel": "L3",
+      "modelScope": [
+        "moma-agri-72b",
+        "agri-crop-13b"
+      ],
+      "status": "启用"
+    },
+    {
+      "username": "wangworker",
+      "displayName": "王工",
+      "orgId": "org-pilot-a",
+      "role": "应用开发者",
+      "usageLevel": "L2",
+      "modelScope": [
+        "moma-agri-vl",
+        "moma-agri-72b"
+      ],
+      "status": "启用"
+    },
+    {
+      "username": "zhaogong",
+      "displayName": "赵工",
+      "orgId": "org-pilot-b",
+      "role": "应用开发者",
+      "usageLevel": "L2",
+      "modelScope": [
+        "agri-crop-13b"
+      ],
+      "status": "启用"
+    },
+    {
+      "username": "guest01",
+      "displayName": "访客",
+      "orgId": "org-hq",
+      "role": "访客",
+      "usageLevel": "L1",
+      "modelScope": [
+        "仅浏览公开信息"
+      ],
+      "status": "启用"
+    }
+  ],
+  "permissions": [
+    {
+      "capability": "模型广场 / 排行榜 / 在线浏览",
+      "platform_admin": "manage",
+      "ops": "operate_ops",
+      "developer": "operate",
+      "guest": "read"
+    },
+    {
+      "capability": "调用密钥 / 在线试用 / 路由预演",
+      "platform_admin": "manage",
+      "ops": "operate_ops",
+      "developer": "operate",
+      "guest": "none"
+    },
+    {
+      "capability": "MCP 工具 / 服务部署 / A2A 协同",
+      "platform_admin": "manage",
+      "ops": "operate_ops",
+      "developer": "operate",
+      "guest": "none"
+    },
+    {
+      "capability": "供应商接入 / 全局路由 / 运营管控",
+      "platform_admin": "manage",
+      "ops": "operate_ops",
+      "developer": "none",
+      "guest": "none"
+    },
+    {
+      "capability": "组织权限配置 / 账号风控 / 大额审核",
+      "platform_admin": "manage",
+      "ops": "none",
+      "developer": "none",
+      "guest": "none"
+    },
+    {
+      "capability": "系统管理菜单可见",
+      "platform_admin": "manage",
+      "ops": "read",
+      "developer": "none",
+      "guest": "none"
+    }
+  ],
+  "mcpTemplates": [
+    {
+      "id": "tpl-rice-seedling",
+      "name": "水稻育秧期监测模板",
+      "scenario": "种植监测",
+      "kind": "preset",
+      "version": "v2.1",
+      "description": "预设育秧温湿度、光照与水分阈值，开箱即用快速部署",
+      "config": {
+        "thresholds": {
+          "tempC": 26,
+          "humidity": 75,
+          "soilMoisture": "22%~28%"
+        },
+        "collectInterval": "5m"
+      },
+      "status": "已发布"
+    },
+    {
+      "id": "tpl-pest-monitor",
+      "name": "虫情监测与施药决策模板",
+      "scenario": "病虫害防治",
+      "kind": "preset",
+      "version": "v3.0",
+      "description": "串联虫情识别、气象预测与植保决策智能体",
+      "config": {
+        "agents": [
+          "田间虫情监测智能体",
+          "植保决策智能体",
+          "气象预测智能体"
+        ]
+      },
+      "status": "已发布"
+    },
+    {
+      "id": "tpl-tomato-water",
+      "name": "温室番茄水肥管理模板",
+      "scenario": "水肥管理",
+      "kind": "preset",
+      "version": "v1.8",
+      "description": "集成 EC/pH 与灌溉策略，按生育期自动调节水肥方案",
+      "config": {
+        "ec": 2.2,
+        "ph": 6.2
+      },
+      "status": "已发布"
+    },
+    {
+      "id": "tpl-typhoon",
+      "name": "台风/暴雨应急预警模板",
+      "scenario": "气象预警",
+      "kind": "preset",
+      "version": "v1.5",
+      "description": "一键启动气象预警与作物倒伏风险评估智能体",
+      "config": {
+        "alertLevel": "橙色",
+        "windMs": 17.2
+      },
+      "status": "已发布"
+    },
+    {
+      "id": "tpl-custom-crop",
+      "name": "特色作物专属监测模板",
+      "scenario": "种植监测",
+      "kind": "custom",
+      "version": "v1.0",
+      "description": "自定义传感器数据接口、决策阈值、告警规则与采集频率",
+      "config": {
+        "thresholds": {
+          "tempC": 26,
+          "humidity": 75,
+          "soilMoisture": "22%~28%"
+        },
+        "collectInterval": "5m",
+        "alertRule": "连续2次越限触发分级告警"
+      },
+      "status": "草稿",
+      "visibleScope": "owner"
+    }
+  ],
+  "mcpCredentials": [
+    {
+      "id": "cred-pest-01",
+      "agentName": "虫情识别智能体",
+      "credPrefix": "cred-pest-01",
+      "readScope": [
+        "图像数据库（只读）"
+      ],
+      "executeScope": [],
+      "status": "有效",
+      "rotatedAt": "2026-12-10"
+    },
+    {
+      "id": "cred-irrig-02",
+      "agentName": "灌溉控制智能体",
+      "credPrefix": "cred-irrig-02",
+      "readScope": [
+        "土壤墒情数据"
+      ],
+      "executeScope": [
+        "阀门执行指令"
+      ],
+      "status": "有效",
+      "rotatedAt": "2026-12-08"
+    },
+    {
+      "id": "cred-agri-03",
+      "agentName": "植保决策智能体",
+      "credPrefix": "cred-agri-03",
+      "readScope": [
+        "虫情/气象数据"
+      ],
+      "executeScope": [
+        "施药方案下发"
+      ],
+      "status": "有效",
+      "rotatedAt": "2026-12-12"
+    },
+    {
+      "id": "cred-unknown",
+      "agentName": "未授权设备",
+      "credPrefix": "cred-unknown",
+      "readScope": [],
+      "executeScope": [],
+      "status": "已吊销",
+      "rotatedAt": "2026-11-20"
+    }
+  ],
+  "conversionRules": [
+    {
+      "id": "cv-soil-bin",
+      "name": "土壤传感器二进制解析",
+      "sourceFormat": "Binary",
+      "targetFormat": "JSON",
+      "scenario": "土壤数据 → 作物生长模型",
+      "mode": "同步 / 异步",
+      "status": "启用",
+      "version": "v1.2"
+    },
+    {
+      "id": "cv-pest-xml",
+      "name": "病虫害图像特征转表",
+      "sourceFormat": "XML",
+      "targetFormat": "CSV",
+      "scenario": "病虫害识别 → 植保决策智能体",
+      "mode": "异步",
+      "status": "启用",
+      "version": "v1.0"
+    },
+    {
+      "id": "cv-weather-legacy",
+      "name": "老旧气象站专有格式适配",
+      "sourceFormat": "专有格式",
+      "targetFormat": "JSON",
+      "scenario": "气象站 → 全域决策系统",
+      "mode": "异步",
+      "status": "启用",
+      "version": "v1.1"
+    },
+    {
+      "id": "cv-irrig-mqtt",
+      "name": "灌溉指令标准封装",
+      "sourceFormat": "JSON",
+      "targetFormat": "MQTT Payload",
+      "scenario": "决策智能体 → 阀门控制器",
+      "mode": "同步",
+      "status": "启用",
+      "version": "v1.0"
+    }
+  ],
+  "rateLimitPolicies": [
+    {
+      "level": "L1",
+      "name": "试用",
+      "rpm": 20,
+      "tpm": 10000,
+      "appliesTo": "默认用户 · 访客",
+      "isSpecial": false,
+      "enabled": true
+    },
+    {
+      "level": "L2",
+      "name": "基础",
+      "rpm": 100,
+      "tpm": 50000,
+      "appliesTo": "默认用户 · 子企业成员",
+      "isSpecial": false,
+      "enabled": true
+    },
+    {
+      "level": "L3",
+      "name": "标准",
+      "rpm": 200,
+      "tpm": 100000,
+      "appliesTo": "默认用户 · 应用开发者",
+      "isSpecial": false,
+      "enabled": true
+    },
+    {
+      "level": "L4",
+      "name": "高级",
+      "rpm": 500,
+      "tpm": 300000,
+      "appliesTo": "默认用户 · 核心业务板块",
+      "isSpecial": false,
+      "enabled": true
+    },
+    {
+      "level": "L5",
+      "name": "旗舰",
+      "rpm": 1000,
+      "tpm": 800000,
+      "appliesTo": "特殊策略 · 生产关键应用",
+      "isSpecial": false,
+      "enabled": true
+    },
+    {
+      "level": "L6",
+      "name": "定制",
+      "rpm": null,
+      "tpm": null,
+      "appliesTo": "特殊策略 · 集团总部",
+      "isSpecial": false,
+      "enabled": true,
+      "note": "按协议"
+    }
+  ],
+  "probeSchedules": [
+    {
+      "modelId": "moma-agri-72b",
+      "frequencySec": 10,
+      "status": "正常",
+      "dimension": [
+        "能力",
+        "效能",
+        "难易"
+      ]
+    },
+    {
+      "modelId": "moma-agri-vl",
+      "frequencySec": 10,
+      "status": "正常",
+      "dimension": [
+        "能力",
+        "效能",
+        "难易"
+      ]
+    },
+    {
+      "modelId": "agri-crop-13b",
+      "frequencySec": 10,
+      "status": "正常",
+      "dimension": [
+        "能力",
+        "效能"
+      ]
+    },
+    {
+      "modelId": "agri-video-gen",
+      "frequencySec": 60,
+      "status": "正常",
+      "dimension": [
+        "能力",
+        "效能",
+        "难易"
+      ],
+      "note": "灰度模型"
+    },
+    {
+      "modelId": "bge-agri-rerank",
+      "frequencySec": 60,
+      "status": "正常",
+      "dimension": [
+        "效能"
+      ]
+    }
+  ],
+  "approvals": [
+    {
+      "id": "appr-20261224-001",
+      "applicant": "wangworker",
+      "orgId": "org-pilot-a",
+      "scope": "多模态病虫害识别调用权限",
+      "reason": "植保巡田应用需要图像诊断能力",
+      "status": "待审批",
+      "createdAt": "2026-12-24 11:20"
+    },
+    {
+      "id": "appr-20261224-002",
+      "applicant": "ligong",
+      "orgId": "org-research",
+      "scope": "灰度模型「农事作业视频生成」测试权限",
+      "reason": "科研分析组视频素材试点",
+      "status": "待审批",
+      "createdAt": "2026-12-23 16:05"
+    },
+    {
+      "id": "appr-20261222-003",
+      "applicant": "zhanggong",
+      "orgId": "org-agri",
+      "scope": "接口权限开通（正式生产）",
+      "reason": "农业种植业务板块正式调用",
+      "status": "已通过",
+      "reviewer": "平台管理员",
+      "comment": "材料齐备，同意开通",
+      "createdAt": "2026-12-22 09:42",
+      "decidedAt": "2026-12-22 10:10"
+    }
+  ],
+  "audits": [
+    {
+      "occurredAt": "2026-12-24 14:12",
+      "actor": "平台管理员",
+      "role": "platform_admin",
+      "module": "运营管控",
+      "action": "调整用户并发等级",
+      "content": "调整用户「子企业A」并发等级至 L3",
+      "result": "通过"
+    },
+    {
+      "occurredAt": "2026-12-24 11:30",
+      "actor": "运营人员",
+      "role": "ops",
+      "module": "供应商管理",
+      "action": "端点信息变更审核",
+      "content": "供应商「生态伙伴B」模型端点信息变更审核",
+      "result": "通过"
+    },
+    {
+      "occurredAt": "2026-12-24 10:05",
+      "actor": "运营人员",
+      "role": "ops",
+      "module": "全局路由",
+      "action": "下调流量权重",
+      "content": "临时下调故障供应商流量权重至 0",
+      "result": "通过"
+    },
+    {
+      "occurredAt": "2026-12-24 14:20",
+      "actor": "运营人员",
+      "role": "ops",
+      "module": "密钥管理",
+      "action": "停用密钥",
+      "content": "停用密钥 ak-batch-03",
+      "result": "通过"
+    },
+    {
+      "occurredAt": "2026-12-24 11:02",
+      "actor": "平台管理员",
+      "role": "platform_admin",
+      "module": "权限管理",
+      "action": "授予权限",
+      "content": "授予子企业A灰度模型权限",
+      "result": "通过"
+    },
+    {
+      "occurredAt": "2026-12-23 18:22",
+      "actor": "系统",
+      "role": "system",
+      "module": "请求审计",
+      "action": "风控预警",
+      "content": "抽样监控发现异常高频请求，已触发风控预警",
+      "result": "驳回"
+    }
+  ],
+  "deployments": [
+    {
+      "id": "dep-20261220-01",
+      "serviceId": "svc-miaoqing",
+      "name": "批量部署 · 50个地块苗情监测智能体",
+      "mode": "batch",
+      "order": "concurrent",
+      "init": "环境/依赖/参数/健康检查",
+      "status": "部署成功",
+      "progress": 100,
+      "createdAt": "2026-12-20 02:10"
+    },
+    {
+      "id": "dep-20261222-02",
+      "serviceId": "svc-chongqing",
+      "name": "虫情监测智能体 · 地块 01~50",
+      "mode": "batch",
+      "order": "concurrent",
+      "init": "环境/依赖/参数/健康检查",
+      "status": "部署中",
+      "progress": 64,
+      "createdAt": "2026-12-22 02:00"
+    }
+  ],
+  "alerts": [
+    {
+      "id": "alert-20261224-01",
+      "level": "二级",
+      "type": "性能",
+      "target": "温室环境调控智能体",
+      "threshold": "响应时延 > 1000ms",
+      "actual": "1800ms",
+      "status": "已处置",
+      "notifyChannels": [
+        "站内消息",
+        "短信"
+      ],
+      "handler": "技术员",
+      "resolution": "已扩容并恢复",
+      "createdAt": "2026-12-24 14:23"
+    },
+    {
+      "id": "alert-20261224-02",
+      "level": "一级",
+      "type": "资源",
+      "target": "传感器数据接入服务",
+      "threshold": "CPU > 85% 持续 3 分钟",
+      "actual": "91% 持续 4 分钟",
+      "status": "处理中",
+      "notifyChannels": [
+        "电话",
+        "短信"
+      ],
+      "handler": "运维",
+      "createdAt": "2026-12-24 14:25"
+    },
+    {
+      "id": "alert-20261224-03",
+      "level": "二级",
+      "type": "日志异常",
+      "target": "地块 B-07 数据接入",
+      "threshold": "ERROR 连续出现",
+      "actual": "连续 3 条",
+      "status": "待处理",
+      "notifyChannels": [
+        "运维群"
+      ],
+      "createdAt": "2026-12-24 14:26"
+    }
+  ],
+  "orchestrations": [
+    {
+      "id": "orch-agri-qa",
+      "name": "农技问答与植保协同编排",
+      "status": "已保存",
+      "nodes": [
+        {
+          "id": "n1",
+          "type": "http_entry",
+          "name": "入口：农技问答请求",
+          "x": 20,
+          "y": 52
+        },
+        {
+          "id": "n2",
+          "type": "intent_route",
+          "name": "意图识别 / 分类",
+          "x": 200,
+          "y": 52,
+          "config": {
+            "strategy": "均衡",
+            "timeoutMs": 5000,
+            "retries": 2
+          }
+        },
+        {
+          "id": "n3",
+          "type": "model",
+          "name": "模型服务：农业大模型 72B",
+          "x": 380,
+          "y": 52,
+          "config": {
+            "modelId": "moma-agri-72b",
+            "timeoutMs": 30000,
+            "fallbackModel": "agri-crop-13b"
+          }
+        },
+        {
+          "id": "n4",
+          "type": "a2a",
+          "name": "Agent：植保决策智能体",
+          "x": 560,
+          "y": 52,
+          "config": {
+            "agent": "植保决策智能体",
+            "timeoutMs": 30000
+          }
+        },
+        {
+          "id": "n5",
+          "type": "function",
+          "name": "业务系统：施肥推荐 API",
+          "x": 740,
+          "y": 52,
+          "config": {
+            "timeoutMs": 5000,
+            "retries": 1
+          }
+        }
+      ],
+      "edges": [
+        [
+          "n1",
+          "n2"
+        ],
+        [
+          "n2",
+          "n3"
+        ],
+        [
+          "n3",
+          "n4"
+        ],
+        [
+          "n4",
+          "n5"
+        ]
+      ]
+    }
+  ],
+  "routePreference": {
+    "name": "默认均衡路由",
+    "isDefault": true,
+    "defaultModel": "moma-agri-72b",
+    "fallbackModel": "agri-crop-13b",
+    "strategy": "均衡",
+    "providerSort": "延迟优先",
+    "paramOverrideDisabled": false,
+    "cacheEnabled": true,
+    "zdrOnly": true,
+    "distillOnly": false,
+    "contentSafety": true,
+    "whitelistMode": "white",
+    "whitelist": [
+      "cmcc-self",
+      "agri-tech"
+    ],
+    "blacklist": []
+  },
+  "systemConfigs": [
+    {
+      "key": "inference_timeout_sec",
+      "value": 30,
+      "category": "超时策略",
+      "description": "推理类调用超时阈值",
+      "changePolicy": "灰度发布 / 支持回滚"
+    },
+    {
+      "key": "management_timeout_sec",
+      "value": 5,
+      "category": "超时策略",
+      "description": "管理类调用超时阈值",
+      "changePolicy": "灰度发布 / 支持回滚"
+    },
+    {
+      "key": "retry_count",
+      "value": 2,
+      "category": "重试策略",
+      "description": "重试 2 次 / 指数退避",
+      "changePolicy": "审核后生效"
+    },
+    {
+      "key": "gateway_connection_pool",
+      "value": 2000,
+      "category": "容量配置",
+      "description": "网关连接池容量",
+      "changePolicy": "审核后生效"
+    },
+    {
+      "key": "probe_frequency_public_sec",
+      "value": 10,
+      "category": "探测配置",
+      "description": "公开上线模型探测频率",
+      "changePolicy": "即时生效并留痕"
+    },
+    {
+      "key": "probe_frequency_gray_sec",
+      "value": 60,
+      "category": "探测配置",
+      "description": "灰度模型探测频率",
+      "changePolicy": "即时生效并留痕"
+    },
+    {
+      "key": "eval_pass_threshold",
+      "value": 85,
+      "category": "评估阈值",
+      "description": "综合评分准入通过阈值",
+      "changePolicy": "审核后生效"
+    },
+    {
+      "key": "batch_max_file_mb",
+      "value": 100,
+      "category": "批量配置",
+      "description": "批量推理文件大小上限 MB",
+      "changePolicy": "审核后生效"
+    },
+    {
+      "key": "batch_max_lines",
+      "value": 50000,
+      "category": "批量配置",
+      "description": "批量推理单批最大条数",
+      "changePolicy": "审核后生效"
+    }
+  ]
+}

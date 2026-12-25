@@ -7,7 +7,7 @@ repository:
   slug: jiageli/moma-open-platform
   cloneUrl: https://github.com/jiageli/moma-open-platform.git
   defaultBranch: main
-  workBranchPrefix: loopforge/
+  workBranchPrefix: feature/
 
 toolchain:
   go: 1.23.4
@@ -41,6 +41,13 @@ phases:
   V1:
     title: 产品级交付 V1（MoMA 开放平台）
     doc: docs/requirement/overview.md
+    spec:
+      requirement: requirement.md
+      design: design.md
+      openapi: openapi.yaml
+      uiSpec: docs/ui-spec.md
+      architecture: docs/architecture.md
+      runbook: docs/runbook.md
 
 contract:
   requiredPaths:
@@ -73,6 +80,7 @@ contract:
     - data/seed/a2a_agents.json
     - data/seed/a2a_tasks.json
     - data/seed/roles.json
+    - data/seed/prototype-extra.json
     - backend/go.mod
     - backend/cmd/server/main.go
     - frontend/package.json
@@ -94,6 +102,9 @@ contract:
     - scripts/deploy-server.sh
     - scripts/package.sh
     - scripts/healthcheck.sh
+    - scripts/gate_assert.py
+    - scripts/gate_browser.mjs
+    - scripts/gate_static_server.py
   scripts:
     - scripts/contract.py
     - scripts/ci.sh
@@ -103,9 +114,13 @@ contract:
     - scripts/deploy-server.sh
     - scripts/package.sh
     - scripts/healthcheck.sh
+    - scripts/gate_assert.py
+    - scripts/gate_browser.mjs
+    - scripts/gate_static_server.py
 
 commands:
   contract: python3 scripts/contract.py check
+  seed: bash scripts/seed-demo.sh --check
   spec: "python3 -c \"import yaml; d = yaml.safe_load(open('openapi.yaml')); assert d['openapi'].startswith('3.')\""
   docs: "python3 -c \"import yaml; yaml.safe_load(open('delivery.yaml'))\""
   backend: cd backend && GOFLAGS=-buildvcs=false go build ./... && GOFLAGS=-buildvcs=false go test ./... -count=1
@@ -113,22 +128,36 @@ commands:
   ai: cd ai && python3 -m venv .venv && . .venv/bin/activate && pip install -q -i https://mirrors.cloud.tencent.com/pypi/simple -r requirements.txt && pytest -q
   gate: GOFLAGS=-buildvcs=false bash scripts/gate.sh
   ci: bash scripts/ci.sh
-  seed: bash scripts/seed-demo.sh
   compose: docker compose -f deploy/docker-compose.yml config
+  deploy: bash scripts/deploy-server.sh
+  health: bash scripts/healthcheck.sh
+  package: bash scripts/package.sh
   ports:
     app: 30007
     path: /moma/
     api: 18150
     ai: 18151
+    gateBackend: 28066
+    gateAi: 28070
 
 api:
   version: v1
   spec: openapi.yaml
   publicPath: /moma/api/v1
   auth: none
+  roleHeader: X-MoMA-Role
+  roles:
+    - platform_admin
+    - ops
+    - developer
+    - guest
   envelope:
     success: '{requestId, boundary, data}'
     error: '{error:{code,message,details,fields},requestId,timestamp}'
+  boundaries:
+    - 演示数据
+    - 真实模型推理
+    - 需人工复核
 
 database:
   name: moma
@@ -149,9 +178,49 @@ ai:
     - model_trial
     - intent_route
     - model_probe
+  endpoints:
+    modelTrial: 'POST /moma/api/v1/models/{id}/trial'
+    intentRoute: 'POST /moma/api/v1/routing/preview'
+    modelProbe: 'POST /moma/api/v1/models/{id}/probe'
   degraded: '无 Key/超时/解析失败/上游错误诚实降级，不阻塞规则候选；不得 mock 真实调用'
   needsReview: true
+  forcedInGate: true
+  gateRequiresKey: true
   boundaries:
     - 演示数据
     - 真实模型推理
     - 需人工复核
+
+acceptance:
+  matrix: requirement.md#6-验收矩阵a-xx
+  scenarios: requirement.md#3-页面动作api落库反馈失败业务场景--14含异常
+  stateMachines: requirement.md#4-状态机非法跳转一律-409-并留痕
+  ai: requirement.md#5-ai-验收真实三类--降级--安全--复核
+  ui: docs/ui-spec.md#8-前门禁gate-必须执行失败即非零
+  gateScripts:
+    - scripts/gate.sh
+    - scripts/ci.sh
+    - scripts/contract.py
+  browserViewports:
+    - 1440
+    - 1920
+    - 390
+  forbiddenTerms:
+    - LoopForge
+    - 流水线
+    - Stage 1
+    - 阶段一
+    - STEP 1
+    - '{@html}'
+    - mock
+    - stub
+    - TODO
+    - 待实现
+    - 待开发
+    - 非真实模型
+  allowedBusinessTerms:
+    - MCP
+    - A2A
+    - Agent
+    - 智能体
+    - 模型
