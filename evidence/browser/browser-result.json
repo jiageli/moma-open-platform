@@ -1,6 +1,6 @@
 {
   "app": "http://127.0.0.1:28077/moma/",
-  "startedAt": "2026-12-25T09:32:33.549Z",
+  "startedAt": "2026-12-25T10:18:55.771Z",
   "checks": [
     "[1440] Header 存在",
     "[1440] 模块树/移动菜单存在",
@@ -207,11 +207,15 @@
     "角色切换访客：当前角色显示（平台管理员\n运营人员\n应用开发者\n访客）",
     "角色切换平台管理员：系统管理菜单可见",
     "浏览器开发者角色：隐藏 MCP 服务扩展/升级/回滚控件",
-    "浏览器开发者角色：隐藏定制模板入口",
+    "浏览器开发者角色：模板弹窗实际打开",
+    "浏览器开发者角色：模板弹窗不提供预设模板选项",
     "浏览器开发者角色：隐藏 MCP 路由策略保存按钮",
+    "浏览器开发者角色：创建 MCP 工具归属创建者",
+    "浏览器开发者角色：创建 MCP 工具后本人列表可见",
+    "浏览器开发者角色：刷新本人 MCP 工具成功",
     "浏览器模型在线试用调用真实 AI 成功（ok/degraded=false/needsReview=true）",
     "浏览器在线试用展示真实模型回复（非静态假回复）",
-    "浏览器在线试用展示耗时/token/需人工复核（实际模型 DeepSeek-V4.1-Flash 耗时 2525ms Token 287（输入 216 / 输出 71） 状态 成功 降级 否 需人工复核 是 ）",
+    "浏览器在线试用展示耗时/token/需人工复核（实际模型 DeepSeek-V4.1-Flash 耗时 2548ms Token 293（输入 216 / 输出 77） 状态 成功 降级 否 需人工复核 是 ）",
     "浏览器意图/路由预演调用真实 AI 成功",
     "浏览器意图/路由预演展示意图/置信度/推荐依据",
     "浏览器路由预演未假称调用外部智能体",
@@ -234,16 +238,16 @@
   ],
   "failures": [],
   "screenshots": [
-    "pw/moma-evidence4/home-1440.png",
-    "pw/moma-evidence4/home-1920.png",
-    "pw/moma-evidence4/home-390.png",
-    "pw/moma-evidence4/ai-trial.png",
+    "pw/moma-evidence5/home-1440.png",
+    "pw/moma-evidence5/home-1920.png",
+    "pw/moma-evidence5/home-390.png",
+    "pw/moma-evidence5/ai-trial.png",
     "evidence/browser/ai-intent.png",
     "evidence/browser/ai-probe.png",
     "evidence/browser/infer-chat.png"
   ],
-  "finishedAt": "2026-12-25T09:34:19.604Z",
-  "codeCommit": "a2e22c5f305258c007fc294def880fbf0a7b8cc6",
-  "codeCommitShort": "a2e22c5",
-  "verifiedBy": "fresh Playwright/Chromium run at 2026-12-25T17:40+08 after third review fixes (229 checks incl developer role)"
+  "finishedAt": "2026-12-25T10:20:42.339Z",
+  "codeCommit": "49cb12e73e7fa43c2f880b8b4486357bb82705f8",
+  "codeCommitShort": "49cb12e",
+  "verifiedBy": "fresh Playwright/Chromium run at 2026-12-25T18:25+08 after fourth review fixes (233 checks incl developer template modal/MCP tool ownership)"
 }
