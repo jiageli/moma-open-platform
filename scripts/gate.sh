@@ -231,7 +231,7 @@ wait_http() { # url pid log name
 
 seed_db() { # dsn log
   local dsn="$1" log="$2"
-  env MOMA_DB_DRIVER=sqlite MOMA_DB_DSN="$dsn" MOMA_SEED_ONLY=1 "$TMP/moma-backend" --seed-only > "$log" 2>&1 || {
+  env -u MOMA_DB_DSN MOMA_DB_DRIVER=sqlite MOMA_SQLITE_PATH="$dsn" MOMA_SEED_ONLY=1 "$TMP/moma-backend" --seed-only > "$log" 2>&1 || {
     echo "[gate] seed-only 失败，日志:" >&2
     tail -60 "$log" >&2
     fail "seed-only 失败（后端需支持 --seed-only / MOMA_SEED_ONLY=1 幂等灌种）"
@@ -240,7 +240,7 @@ seed_db() { # dsn log
 
 start_backend() { # port dsn ai_port log
   local port="$1" dsn="$2" ai_port="$3" log="$4"
-  env MOMA_DB_DRIVER=sqlite MOMA_DB_DSN="$dsn" MOMA_ADDR=":$port" \
+  env -u MOMA_DB_DSN MOMA_DB_DRIVER=sqlite MOMA_SQLITE_PATH="$dsn" MOMA_ADDR=":$port" \
       MOMA_AI_BASE_URL="http://127.0.0.1:$ai_port" MOMA_ALLOW_EXTERNAL=false \
       "$TMP/moma-backend" > "$log" 2>&1 &
   local pid=$!
