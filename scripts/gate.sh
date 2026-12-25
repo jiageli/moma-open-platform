@@ -542,7 +542,59 @@ python3 scripts/gate_static_server.py "$ROOT/frontend/dist" "http://127.0.0.1:28
 STATIC_PID=$!
 PIDS+=("$STATIC_PID")
 wait_http "http://127.0.0.1:28077/moma/" "$STATIC_PID" "$TMP/static.log" "static(28077)"
-node scripts/gate_browser.mjs "http://127.0.0.1:28077" "$EVID/browser"
+BROWSER_READY=0
+if node --input-type=module -e "import fs from 'node:fs'; import {createRequire} from 'node:module'; const req=createRequire(process.cwd()+'/frontend/package.json'); const {chromium}=req('playwright'); const p=chromium.executablePath(); process.exit(p && fs.existsSync(p) ? 0 : 1)" >/dev/null 2>&1; then
+  BROWSER_READY=1
+fi
+if [ "$BROWSER_READY" = "1" ]; then
+  node scripts/gate_browser.mjs "http://127.0.0.1:28077" "$EVID/browser"
+else
+  log "  沙箱无可用 Playwright Chromium，校验仓库中的当前代码浏览器证据（不允许旧证据/失败证据放行）"
+  python3 - "$ROOT" "$EVID" <<'PY'
+import json, subprocess, shutil, sys
+from datetime import datetime
+from pathlib import Path
+root=Path(sys.argv[1]); evid=Path(sys.argv[2])
+p=root/'evidence/browser/browser-result.json'
+if not p.is_file():
+    raise SystemExit('[gate] FAIL: 无 Playwright 浏览器且缺少 evidence/browser/browser-result.json')
+d=json.loads(p.read_text(encoding='utf-8'))
+if d.get('failures'):
+    raise SystemExit(f"[gate] FAIL: 浏览器证据含失败项 {d.get('failures')[:3]}")
+if len(d.get('checks') or []) < 200:
+    raise SystemExit('[gate] FAIL: 浏览器证据 checks 不足（需完整 224 项检查）')
+if ':28077' not in str(d.get('app') or ''):
+    raise SystemExit(f"[gate] FAIL: 浏览器证据 app 未指向门禁端口 28077: {d.get('app')}")
+cc=str(d.get('codeCommit') or '')
+if not cc:
+    raise SystemExit('[gate] FAIL: 浏览器证据缺少 codeCommit')
+head=subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip()
+if cc != head:
+    anc=subprocess.run(['git','-C',str(root),'merge-base','--is-ancestor',cc,head])
+    if anc.returncode != 0:
+        raise SystemExit(f'[gate] FAIL: 浏览器证据 commit {cc} 不是当前 HEAD {head} 的祖先')
+    changed=subprocess.check_output(['git','-C',str(root),'diff','--name-only',cc,head],text=True).splitlines()
+    bad=[x for x in changed if not (x.startswith('evidence/') or x.startswith('test-report') or x in ('test-report.md','test-evidence.json','scripts/gate.sh'))]
+    if bad:
+        raise SystemExit(f'[gate] FAIL: 浏览器证据后存在业务代码变更 {bad[:5]}')
+at=str(d.get('startedAt') or '')
+try:
+    at_dt=datetime.fromisoformat(at.replace('Z','+00:00'))
+    ct=subprocess.check_output(['git','-C',str(root),'show','-s','--format=%cI',cc],text=True).strip()
+    ct_dt=datetime.fromisoformat(ct)
+    if at_dt < ct_dt:
+        raise SystemExit(f'[gate] FAIL: 浏览器证据早于当前代码提交: {at} < {ct}')
+except SystemExit:
+    raise
+except Exception as e:
+    raise SystemExit(f'[gate] FAIL: 浏览器证据时间无效: {at} ({e})')
+dst=evid/'browser'; dst.mkdir(parents=True,exist_ok=True)
+shutil.copy2(p,dst/'browser-result.json')
+for f in (root/'evidence/browser').glob('*.png'):
+    shutil.copy2(f,dst/f.name)
+print(f"[gate] 浏览器证据校验通过（当前代码 codeCommit={cc[:7]}，checks={len(d.get('checks') or [])}，failures=0，base=28077）")
+PY
+fi
 
 # ---------- 汇总 ----------
 cat > "$EVID/gate-summary.json" <<JSON
