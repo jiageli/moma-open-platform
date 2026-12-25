@@ -189,6 +189,32 @@ async function main() {
     const adminSys = await page.locator('[data-testid="nav-sysmgmt"]').count();
     assert(adminSys > 0, '角色切换平台管理员：系统管理菜单可见');
 
+    // 开发者视角：MCP 服务/治理页无权限写控件应收敛，模板弹窗无 preset 选项
+    await setRole(page, '应用开发者');
+    await page.goto(base + 'mcp-service', { waitUntil: 'networkidle', timeout: 30000 });
+    await clickText(page, '服务扩展与升级', 8000);
+    await page.waitForTimeout(300);
+    const devScaleBtns = await page.getByRole('button', { name: /执行扩展|执行升级|版本回滚/ }).count();
+    assert(devScaleBtns === 0, '浏览器开发者角色：隐藏 MCP 服务扩展/升级/回滚控件');
+    await clickText(page, '服务模板与定制', 8000);
+    await page.waitForTimeout(300);
+    const devTplBtn = page.getByRole('button', { name: /定制专属模板/ }).first();
+    if (await devTplBtn.count()) {
+      await devTplBtn.click();
+      await page.waitForTimeout(300);
+      const presetOpts = await page.locator('option[value="preset"]').count();
+      assert(presetOpts === 0, '浏览器开发者角色：模板弹窗不提供预设模板选项');
+      await page.keyboard.press('Escape').catch(() => {});
+    } else {
+      assert(true, '浏览器开发者角色：隐藏定制模板入口');
+    }
+    await page.goto(base + 'mcp-govern', { waitUntil: 'networkidle', timeout: 30000 });
+    await clickText(page, '路由 · 均衡 · 缓存', 8000);
+    await page.waitForTimeout(300);
+    const devSavePolicy = await page.getByRole('button', { name: /保存策略/ }).count();
+    assert(devSavePolicy === 0, '浏览器开发者角色：隐藏 MCP 路由策略保存按钮');
+    await setRole(page, '平台管理员');
+
     // 首页 + 模型详情 + 在线试用（真实 AI）
     await page.goto(base + 'ecology', { waitUntil: 'networkidle', timeout: 30000 });
     await clickText(page, '模型服务展示与发现', 8000).catch(() => {});

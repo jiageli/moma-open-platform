@@ -21,7 +21,7 @@ func validateBearerToken(c *gin.Context, s *Server) (*ApiKey, int, string, strin
 	}
 	parts := strings.SplitN(raw, " ", 2)
 	if len(parts) != 2 || !strings.EqualFold(parts[0], "Bearer") {
-		return nil, http.StatusUnauthorized, "UNAUTHENTICATED", "Authorization 头格式应为 Bearer <keyId>:<exp>:<signature>"
+		return nil, http.StatusUnauthorized, "UNAUTHENTICATED", "Authorization 头格式应为 Bearer <keyId>:<exp>:<nonce>:<signature>"
 	}
 	token := strings.TrimSpace(parts[1])
 	segs := strings.Split(token, ":")

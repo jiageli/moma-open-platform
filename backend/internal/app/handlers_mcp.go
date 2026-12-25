@@ -581,6 +581,11 @@ func (s *Server) handlePatchMcpTemplate(c *gin.Context) {
 			s.bad(c, "模板类型不合法", FieldError{Field: "kind", Message: "类型不合法"})
 			return
 		}
+		if *req.Kind == "preset" && role != "platform_admin" && role != "ops" {
+			s.audit(c, "MCP 模板", "更新服务模板", "非平台/运营角色尝试将模板改为 preset 被拒绝", "拒绝", true)
+			s.fail(c, http.StatusForbidden, "FORBIDDEN", "仅平台管理员/运营人员可发布 preset 模板", "已记录安全审计")
+			return
+		}
 		updates["kind"] = *req.Kind
 	}
 	if req.Description != nil {
@@ -681,7 +686,7 @@ func (s *Server) handleListMcpServices(c *gin.Context) {
 		out = append(out, gin.H{
 			"id": sv.ID, "templateId": sv.TemplateID, "name": sv.Name, "version": sv.Version,
 			"prevVersion": sv.PrevVersion, "instances": sv.Instances, "spec": sv.Spec,
-			"status": sv.Status, "createdAt": sv.CreatedAt, "updatedAt": sv.UpdatedAt,
+			"status": sv.Status, "owner": sv.OwnerUser, "createdAt": sv.CreatedAt, "updatedAt": sv.UpdatedAt,
 		})
 	}
 	s.ok(c, out)
@@ -968,10 +973,16 @@ func (s *Server) handleCreateMcpDeployment(c *gin.Context) {
 		}
 		if templateID != "" {
 			var tpl McpTemplate
-			if err := s.db.Where("id = ?", templateID).First(&tpl).Error; err == nil && tpl.Kind != "preset" && tpl.OwnerUser != actorKey("developer") {
-				s.audit(c, "MCP 服务部署", "创建部署任务", "应用开发者尝试使用非本人模板部署被拒绝", "拒绝", true)
-				s.fail(c, 403, "FORBIDDEN", "应用开发者仅可使用平台 preset 模板或本人创建的模板", "已记录安全审计")
-				return
+			if err := s.db.Where("id = ?", templateID).First(&tpl).Error; err == nil {
+				allowed := tpl.Kind == "preset" && tpl.Status == "已发布"
+				if tpl.Kind != "preset" && tpl.OwnerUser == actorKey("developer") && tpl.Status == "草稿" {
+					allowed = true
+				}
+				if !allowed {
+					s.audit(c, "MCP 服务部署", "创建部署任务", "应用开发者尝试使用未授权/未发布模板部署被拒绝", "拒绝", true)
+					s.fail(c, 403, "FORBIDDEN", "应用开发者仅可使用已发布 preset 模板或本人草稿模板", "已记录安全审计")
+					return
+				}
 			}
 		}
 	}

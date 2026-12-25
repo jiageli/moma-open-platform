@@ -265,7 +265,7 @@ type McpTemplate struct {
 	Config       datatypes.JSON `json:"config"`
 	Status       string         `json:"status"`
 	VisibleScope string         `json:"visibleScope,omitempty"`
-	OwnerUser    string         `json:"-"`
+	OwnerUser    string         `json:"owner"`
 	CreatedAt    time.Time      `json:"createdAt"`
 	UpdatedAt    time.Time      `json:"updatedAt,omitempty"`
 }

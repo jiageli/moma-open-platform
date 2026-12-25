@@ -393,6 +393,8 @@ TOKEN_AUTH="$(jget "$EVID/token.json" data.authorization)"
 code="$(api POST /api-auth/tokens "{\"keyId\":\"$KEY_ID\",\"signingSecret\":\"$KEY_SECRET\",\"ttlSec\":300}" "$EVID/token-second.json")"; expect "$code" "200" "动态令牌再次生成" "$EVID/token-second.json"
 TOKEN_AUTH2="$(jget "$EVID/token-second.json" data.authorization)"
 [[ "$TOKEN_AUTH2" == "Bearer "* && "$TOKEN_AUTH" != "$TOKEN_AUTH2" ]] || fail "同一密钥同 TTL 两次动态令牌签名必须不同（防重放）"
+code="$(api POST /api-auth/tokens "{\"keyId\":\"$KEY_ID\",\"signingSecret\":\"$KEY_SECRET\",\"ttlSec\":30}" "$EVID/token-ttl30.json")"; expect "$code" "422" "动态令牌 TTL 30 秒拒绝" "$EVID/token-ttl30.json"
+code="$(api POST /api-auth/tokens "{\"keyId\":\"$KEY_ID\",\"signingSecret\":\"$KEY_SECRET\",\"ttlSec\":60}" "$EVID/token-ttl60.json")"; expect "$code" "200" "动态令牌 TTL 60 秒允许" "$EVID/token-ttl60.json"
 code="$(api POST "/api-keys/$KEY_ID/disable" '{}' "$EVID/key-disable.json")"; expect "$code" "200" "停用密钥" "$EVID/key-disable.json"
 code="$(api POST /api-auth/tokens "{\"keyId\":\"$KEY_ID\",\"signingSecret\":\"$KEY_SECRET\",\"ttlSec\":300}" "$EVID/token-disabled.json")"
 expect_one_of "$code" "401 403" "停用密钥后令牌生成被拒" "$EVID/token-disabled.json"
@@ -450,6 +452,9 @@ code="$(api_call "$API" POST /mcp/templates '{"name":"越权 preset","scenario":
 code="$(api_call "$API" POST /mcp/deployments "{\"name\":\"越权部署\",\"mode\":\"one\",\"order\":\"sequential\",\"serviceIds\":[\"$MCP_SERVICE_ID\"],\"initConfig\":{}}" "$EVID/rbac-dev-deploy.json" developer)"; expect "$code" "403" "应用开发者不得部署平台 MCP 服务" "$EVID/rbac-dev-deploy.json"
 code="$(api_call "$API" PUT /mcp/route-policy '{"strategy":"round_robin","cacheEnabled":true,"cacheTtlSec":300,"nodes":[{"id":"node-x"}]}' "$EVID/rbac-dev-route.json" developer)"; expect "$code" "403" "应用开发者不得修改全局 MCP 路由策略" "$EVID/rbac-dev-route.json"
 code="$(api_call "$API" POST /mcp/credentials '{"agentName":"越权凭据","readScope":["全部"],"executeScope":["全部"]}' "$EVID/rbac-dev-cred.json" developer)"; expect "$code" "201" "开发者创建本人凭据" "$EVID/rbac-dev-cred.json"
+code="$(api_call "$API" POST /mcp/templates '{"name":"开发者自定义模板","scenario":"种植监测","kind":"custom","description":"开发自定义"}' "$EVID/dev-template.json" developer)"; expect "$code" "201" "应用开发者创建自定义模板" "$EVID/dev-template.json"
+DEV_TPL_ID="$(jget "$EVID/dev-template.json" data.id)"
+code="$(api_call "$API" PATCH "/mcp/templates/$DEV_TPL_ID" '{"kind":"preset"}' "$EVID/rbac-dev-template-patch-kind.json" developer)"; expect "$code" "403" "应用开发者不得将自定义模板改为 preset" "$EVID/rbac-dev-template-patch-kind.json"
 
 # ---- A2A 动线 ----
 code="$(api GET /a2a/agents "" "$EVID/a2a-agents.json")"; expect "$code" "200" "A2A 智能体清单" "$EVID/a2a-agents.json"
@@ -661,7 +666,7 @@ d=json.loads(p.read_text(encoding='utf-8'))
 if d.get('failures'):
     raise SystemExit(f"[gate] FAIL: 浏览器证据含失败项 {d.get('failures')[:3]}")
 if len(d.get('checks') or []) < 200:
-    raise SystemExit('[gate] FAIL: 浏览器证据 checks 不足（需完整 224 项检查）')
+    raise SystemExit('[gate] FAIL: 浏览器证据 checks 不足（需完整浏览器检查）')
 if ':28077' not in str(d.get('app') or ''):
     raise SystemExit(f"[gate] FAIL: 浏览器证据 app 未指向门禁端口 28077: {d.get('app')}")
 cc=str(d.get('codeCommit') or '')
@@ -733,7 +738,7 @@ REPORT="$ROOT/test-report.md"
   echo "- 运行：$TS"
   echo "- 结论：PASS"
   echo "- 证据：$EVID、evidence/browser"
-  echo "- 覆盖：契约/种子、产品红线、Go vet/test/build、Svelte check/build、AI pytest、V1.8.4 静态、真实 AI 三类（在线试用/意图路由/模型探测）、无 Key 诚实降级、API 动线、RBAC/审批/密钥停用、重启持久化、密钥扫描、浏览器 1440/1920/390（224 项或无 Chromium 沙箱校验当前代码证据）"
+  echo "- 覆盖：契约/种子、产品红线、Go vet/test/build、Svelte check/build、AI pytest、V1.8.4 静态、真实 AI 三类（在线试用/意图路由/模型探测）、无 Key 诚实降级、API 动线、RBAC/审批/密钥停用、重启持久化、密钥扫描、浏览器 1440/1920/390（含开发者角色 MCP/治理控件与统一推理动态令牌；当前完整证据 226+ 项，无 Chromium 沙箱校验当前代码证据）"
   echo "- 说明：本报告由 scripts/gate.sh 在本次执行重新生成；密钥未打印/未落盘。"
 } > "$REPORT"
 log "PASS: 全部门禁通过；证据（不含密钥）: $EVID"

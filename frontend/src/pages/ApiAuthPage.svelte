@@ -64,7 +64,7 @@
     if (!keyId.trim()) { tokenError = '请选择或填写密钥 ID'; return; }
     if (!signingSecret.trim()) { tokenError = '请填写签名密钥（创建/轮换密钥时仅展示一次）'; return; }
     const ttl = Number(ttlSec);
-    if (!Number.isFinite(ttl) || ttl < 30 || ttl > 3600) { tokenError = '有效秒数需在 30–3600 之间'; return; }
+    if (!Number.isFinite(ttl) || ttl < 60 || ttl > 3600) { tokenError = '有效秒数需在 60–3600 之间'; return; }
     tokenLoading = true;
     try {
       const res = await apiJson<any>('/api-auth/tokens', 'POST', { keyId: keyId.trim(), signingSecret: signingSecret.trim(), ttlSec: ttl });
@@ -145,8 +145,8 @@
           {/if}
         </div>
         <div class="field">
-          <label>有效秒数（30–3600）</label>
-          <InputNumber bind:value={ttlSec} min={30} max={3600} step={30} unit="秒" label="有效秒数" />
+          <label>有效秒数（60–3600）</label>
+          <InputNumber bind:value={ttlSec} min={60} max={3600} step={30} unit="秒" label="有效秒数" />
         </div>
         <button class="btn primary" type="button" data-testid="token-generate" onclick={generateToken} disabled={tokenLoading}>
           {#if tokenLoading}<span class="spinner"></span>生成中…{:else}生成动态令牌{/if}

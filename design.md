@@ -104,7 +104,7 @@
 ## 6. 角色/权限与安全边界
 
 - RBAC 矩阵在 `role_permissions`，后端中间件按 `X-MoMA-Role` + 资源归属校验；写接口默认 `operate` 起，上下架/审批/组织/风控 `operate_ops/manage`；访客仅公开 GET；越权 403 + `audit_events(security=true)`，不返回数据。
-- 密钥：`MOMA_LLM_API_KEY` 仅 AI 进程环境读取，后端不持久化、不转发给前端；MCP/A2A/供应商凭据仅存加密/掩码并只展示一次；调用密钥存 hash + 加密 secret，创建/轮换仅响应一次完整值；Authorization 令牌 HMAC（`keyId.exp.sig`）防重放，快速校验；日志/DB/响应扫描不得出现真实 Key/DSN/Authorization 明文（gate 验证）。
+- 密钥：`MOMA_LLM_API_KEY` 仅 AI 进程环境读取，后端不持久化、不转发给前端；MCP/A2A/供应商凭据仅存加密/掩码并只展示一次；调用密钥存 hash + 加密 secret，创建/轮换仅响应一次完整值；Authorization 令牌 HMAC（`keyId.exp.nonce.signature`）防重放，快速校验；日志/DB/响应扫描不得出现真实 Key/DSN/Authorization 明文（gate 验证）。
 - 内容安全：输入长度限制、Prompt 越权指令不作为系统指令执行；输出文本仅以文本节点渲染（Svelte 禁 `{@html}`）；敏感/错误提示给原因+requestId。
 - 外部端点：默认 `MOMA_ALLOW_EXTERNAL=false`，MCP/A2A/供应商仅为登记与演示；连通/试调用/握手由后端返回模拟的“演示端点不可达/已登记”说明或受控探测（不允许真实外网调用）；页面明确“演示注册信息”。
 

@@ -18,6 +18,7 @@
   const TABS = ['能力总览', '监控 · 日志 · 告警', '认证 · 授权 · 凭据', '路由 · 均衡 · 缓存', '转换规则与在线验证'];
   let activeTab = $state(Math.min(Math.max(initialTab, 0), TABS.length - 1));
   let canMcp = $derived(canOperateMcp($role));
+  let canManageRoute = $derived(isOps($role));
 
   // shared data
   let tools = $state<any[]>([]);
@@ -351,16 +352,16 @@
       {:else}
         <div class="grid g2">
           <div>
-            <div class="field"><label>负载均衡策略</label><div class="select-wrap"><select class="select" aria-label="负载均衡策略" bind:value={lb.strategy} disabled={!canMcp}>
+            <div class="field"><label>负载均衡策略</label><div class="select-wrap"><select class="select" aria-label="负载均衡策略" bind:value={lb.strategy} disabled={!canManageRoute}>
               <option value="weighted">加权分配（推荐：按节点算力与实时负载）</option>
               <option value="round_robin">轮询</option>
               <option value="least_conn">最小连接数</option>
             </select></div></div>
-            <div class="field"><label>缓存失效周期（秒）</label><InputNumber bind:value={lb.cacheTtlSec} min={1} max={86400} step={30} unit="秒" label="缓存失效周期" disabled={!canMcp || !lb.cacheEnabled} /></div>
-            <div class="switch-row"><div><div class="st">启用请求缓存</div><div class="sd">缓存数据须设定失效周期，过期数据不得用于决策</div></div><button class="switch {lb.cacheEnabled ? 'on' : ''}" type="button" role="switch" aria-checked={lb.cacheEnabled} aria-label="启用请求缓存" disabled={!canMcp} onclick={() => { lb.cacheEnabled = !lb.cacheEnabled; lbSaved = false; }}></button></div>
+            <div class="field"><label>缓存失效周期（秒）</label><InputNumber bind:value={lb.cacheTtlSec} min={1} max={86400} step={30} unit="秒" label="缓存失效周期" disabled={!canManageRoute || !lb.cacheEnabled} /></div>
+            <div class="switch-row"><div><div class="st">启用请求缓存</div><div class="sd">缓存数据须设定失效周期，过期数据不得用于决策</div></div><button class="switch {lb.cacheEnabled ? 'on' : ''}" type="button" role="switch" aria-checked={lb.cacheEnabled} aria-label="启用请求缓存" disabled={!canManageRoute} onclick={() => { lb.cacheEnabled = !lb.cacheEnabled; lbSaved = false; }}></button></div>
             {#if lbSaveError}<div class="alert err" style="margin-top:10px">{lbSaveError}</div>{/if}
             {#if lbSaved}<div class="alert ok" style="margin-top:10px">路由/均衡/缓存策略已保存。</div>{/if}
-            {#if canMcp}<button class="btn primary" type="button" onclick={saveLb} disabled={lbSaving}>{#if lbSaving}<span class="spinner"></span>{/if}保存策略</button>{:else}<span class="readonly-note">当前角色无策略保存权限</span>{/if}
+            {#if canManageRoute}<button class="btn primary" type="button" onclick={saveLb} disabled={lbSaving}>{#if lbSaving}<span class="spinner"></span>{/if}保存策略</button>{:else}<span class="readonly-note">当前角色无策略保存权限</span>{/if}
           </div>
           <div>
             <div class="small bold" style="margin-bottom:6px">各处理单元负载分布（演示数据）</div>

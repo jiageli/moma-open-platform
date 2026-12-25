@@ -1,7 +1,7 @@
 <script lang="ts">
   import { apiJson, listOf } from '../lib/api';
   import { role, toast } from '../lib/stores';
-  import { canOperateMcp } from '../lib/permissions';
+  import { canOperateMcp, isOps } from '../lib/permissions';
   import { errText, fmtDate } from '../lib/format';
   import Modal from '../components/Modal.svelte';
   import ConfirmDialog from '../components/ConfirmDialog.svelte';
@@ -15,6 +15,8 @@
   const TABS = ['服务模板与定制', '服务部署与启动', '服务扩展与升级'];
   let activeTab = $state(Math.min(Math.max(initialTab, 0), TABS.length - 1));
   let canMcp = $derived(canOperateMcp($role));
+  let canOperateServices = $derived(isOps($role));
+  function canOperateTemplate(t: any) { return canMcp && (isOps($role) || (t.owner === '应用开发者' && t.kind !== 'preset')); }
 
   // templates
   let templates = $state<any[]>([]);
@@ -225,7 +227,7 @@
             <div class="tag-row"><span class="tag blue">{t.scenario}</span><span class="tag cyan">{t.kind === 'preset' ? '预设模板' : '自定义'}</span><span class="tag">{t.version || 'v1.0'}</span></div>
             <div class="btn-row">
               {#if canMcp}<button class="btn sm primary" type="button" onclick={() => openDeploy(t.id, `部署 · ${t.name}`)}>用于部署</button>{/if}
-              {#if canMcp && t.kind !== 'preset'}<button class="btn sm" type="button" onclick={() => (rollbackTpl = t)}>回退历史版本</button>{/if}
+              {#if canOperateTemplate(t)}<button class="btn sm" type="button" onclick={() => (rollbackTpl = t)}>回退历史版本</button>{/if}
             </div>
           </div>
         {/each}
@@ -305,20 +307,20 @@
         {:else}
           <div class="field"><label>单节点 CPU 核数（4–128）</label><InputNumber bind:value={cpuCores} min={4} max={128} step={4} unit="核" label="CPU 核数" /></div>
         {/if}
-        <div class="switch-row"><div><div class="st">按负载阈值自动扩展</div><div class="sd">负载上升自动增加供给，负载回落释放闲置资源</div></div><button class="switch {autoScale ? 'on' : ''}" type="button" role="switch" aria-checked={autoScale} aria-label="自动扩展" disabled={!canMcp} onclick={() => (autoScale = !autoScale)}></button></div>
-        {#if canMcp}<button class="btn primary" type="button" onclick={doScale} disabled={scaleBusy}>{#if scaleBusy}<span class="spinner"></span>{/if}执行扩展</button>{:else}<span class="readonly-note">当前角色无扩展操作权限</span>{/if}
+        <div class="switch-row"><div><div class="st">按负载阈值自动扩展</div><div class="sd">负载上升自动增加供给，负载回落释放闲置资源</div></div><button class="switch {autoScale ? 'on' : ''}" type="button" role="switch" aria-checked={autoScale} aria-label="自动扩展" disabled={!canOperateServices} onclick={() => (autoScale = !autoScale)}></button></div>
+        {#if canOperateServices}<button class="btn primary" type="button" onclick={doScale} disabled={scaleBusy}>{#if scaleBusy}<span class="spinner"></span>{/if}执行扩展</button>{:else}<span class="readonly-note">当前角色无扩展操作权限</span>{/if}
       </div>
       <div class="card" style="margin-top:0">
         <div class="card-head"><div class="card-title" style="font-size:15px">版本平滑升级与回滚</div></div>
-        <div class="field"><label>目标版本<span class="req">*</span></label><input class="input" aria-label="目标版本" placeholder="如：v2.4" bind:value={upgradeVersion} disabled={!canMcp} /></div>
-        <div class="field"><label>升级策略</label><div class="select-wrap"><select class="select" aria-label="升级策略" bind:value={upgradeStrategy} disabled={!canMcp}><option>灰度试点</option><option>放量</option><option>全量</option></select></div></div>
-        <div class="field"><label>灰度比例（0–100%）</label><InputNumber bind:value={grayRatio} min={0} max={100} step={5} unit="%" label="灰度比例" disabled={!canMcp} /></div>
+        <div class="field"><label>目标版本<span class="req">*</span></label><input class="input" aria-label="目标版本" placeholder="如：v2.4" bind:value={upgradeVersion} disabled={!canOperateServices} /></div>
+        <div class="field"><label>升级策略</label><div class="select-wrap"><select class="select" aria-label="升级策略" bind:value={upgradeStrategy} disabled={!canOperateServices}><option>灰度试点</option><option>放量</option><option>全量</option></select></div></div>
+        <div class="field"><label>灰度比例（0–100%）</label><InputNumber bind:value={grayRatio} min={0} max={100} step={5} unit="%" label="灰度比例" disabled={!canOperateServices} /></div>
         <div class="steps">
           {#each ['v2.3 稳定运行', 'v2.4 灰度试点', 'v2.4 放量', 'v2.4 全量发布'] as t, i}
             <div class="step-item {i < 2 ? 'done' : ''}"><div class="s-num">{i + 1}</div><div class="s-t">{t}</div></div>
           {/each}
         </div>
-        {#if canMcp}
+        {#if canOperateServices}
           <div class="btn-row">
             <button class="btn primary" type="button" onclick={doUpgrade} disabled={upgradeBusy}>{#if upgradeBusy}<span class="spinner"></span>{/if}执行升级</button>
             <button class="btn" type="button" onclick={() => (confirmRollback = true)} disabled={rollbackBusy}>版本回滚</button>
@@ -334,7 +336,7 @@
   <div class="form-grid">
     <div class="field"><label>模板名称<span class="req">*</span></label><input class="input" aria-label="模板名称" placeholder="如：特色作物专属监测模板" bind:value={tplForm.name} disabled={tplSaving} /></div>
     <div class="field"><label>应用场景</label><div class="select-wrap"><select class="select" aria-label="应用场景" bind:value={tplForm.scenario} disabled={tplSaving}>{#each SCENARIOS as s}<option>{s}</option>{/each}</select></div></div>
-    <div class="field"><label>模板类型</label><div class="select-wrap"><select class="select" aria-label="模板类型" bind:value={tplForm.kind} disabled={tplSaving}><option value="custom">自定义模板</option><option value="preset">预设模板</option></select></div></div>
+    <div class="field"><label>模板类型</label><div class="select-wrap"><select class="select" aria-label="模板类型" bind:value={tplForm.kind} disabled={tplSaving || !isOps($role)}><option value="custom">自定义模板</option>{#if isOps($role)}<option value="preset">预设模板</option>{/if}</select></div></div>
     <div class="field"><label>采集频率</label><div class="select-wrap"><select class="select" aria-label="采集频率" bind:value={tplForm.collectInterval} disabled={tplSaving}><option>5m</option><option>15m</option><option>1h</option></select></div></div>
     <div class="field" style="grid-column:1/-1"><label>模板描述</label><input class="input" aria-label="模板描述" bind:value={tplForm.description} disabled={tplSaving} /></div>
     <div class="field" style="grid-column:1/-1"><label>传感器数据接口（逗号分隔）</label><input class="input" aria-label="传感器数据接口" placeholder="mcp://agri.soil/sse, mcp://agri.weather/sse" bind:value={tplForm.sensorEndpoints} disabled={tplSaving} /></div>

@@ -6330,7 +6330,7 @@ paths:
       tags:
       - 鉴权
       summary: 生成动态时效令牌
-      description: 令牌=keyId.exp.hmac，每次签名不同防重放；校验签名/有效期/密钥状态；失败 401/403 原因明确；历史不存令牌明文。
+      description: 令牌=keyId.exp.nonce.signature，每次签名不同防重放；校验签名/有效期/密钥状态；失败 401/403 原因明确；历史不存令牌明文。
       operationId: post_api_auth_tokens
       parameters:
       - $ref: '#/components/parameters/RoleHeader'
@@ -8001,7 +8001,7 @@ components:
       name: Authorization
       in: header
       required: false
-      description: 动态令牌（Bearer keyId.exp.sig）；演示模式下列表/试用接口可省略，真实调用须校验密钥状态
+      description: 动态令牌（Bearer keyId.exp.nonce.signature）；演示模式下列表/试用接口可省略，真实调用须校验密钥状态
       schema:
         type: string
   responses:
