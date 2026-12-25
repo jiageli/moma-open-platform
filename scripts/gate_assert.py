@@ -71,7 +71,7 @@ def cmd_ok(path: str) -> None:
     if obj is None:
         return
     if envelope_ok(obj):
-        if not boundary_ok(obj.get("boundary", {}), need_real=False):
+        if not boundary_ok(obj, need_real=False):
             return
         ok(f"成功 envelope/boundary: {path}")
 

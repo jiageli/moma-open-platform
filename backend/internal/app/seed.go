@@ -1098,7 +1098,7 @@ func seedAll(db *gorm.DB, configuredSeedDir string) error {
 		for i, cfg := range configs {
 			row := SystemConfig{
 				Key:          cfg.Key,
-				Value:        datatypes.JSON(cfg.Value),
+				Value:        ConfigValue(cfg.Value),
 				Category:     cfg.Category,
 				Description:  cfg.Description,
 				ChangePolicy: cfg.ChangePolicy,
@@ -1113,9 +1113,9 @@ func seedAll(db *gorm.DB, configuredSeedDir string) error {
 		}
 	}
 	extraConfigs := []SystemConfig{
-		{Key: "eval_single_dim_floor", Value: datatypes.JSON("60"), Category: "评估阈值", Description: "单维低于该值触发下架评审", ChangePolicy: "审核后生效", UpdatedBy: "平台管理员", Sort: 20, CreatedAt: now.Add(-72 * time.Hour), UpdatedAt: now.Add(-24 * time.Hour)},
-		{Key: "eval_grade_a_threshold", Value: datatypes.JSON("90"), Category: "评估阈值", Description: "综合评分 A 级阈值", ChangePolicy: "审核后生效", UpdatedBy: "平台管理员", Sort: 21, CreatedAt: now.Add(-72 * time.Hour), UpdatedAt: now.Add(-24 * time.Hour)},
-		{Key: "content_safety_enabled", Value: datatypes.JSON("true"), Category: "内容安全", Description: "输入输出内容安全提示开关", ChangePolicy: "即时生效并留痕", UpdatedBy: "平台管理员", Sort: 22, CreatedAt: now.Add(-72 * time.Hour), UpdatedAt: now.Add(-24 * time.Hour)},
+		{Key: "eval_single_dim_floor", Value: ConfigValue("60"), Category: "评估阈值", Description: "单维低于该值触发下架评审", ChangePolicy: "审核后生效", UpdatedBy: "平台管理员", Sort: 20, CreatedAt: now.Add(-72 * time.Hour), UpdatedAt: now.Add(-24 * time.Hour)},
+		{Key: "eval_grade_a_threshold", Value: ConfigValue("90"), Category: "评估阈值", Description: "综合评分 A 级阈值", ChangePolicy: "审核后生效", UpdatedBy: "平台管理员", Sort: 21, CreatedAt: now.Add(-72 * time.Hour), UpdatedAt: now.Add(-24 * time.Hour)},
+		{Key: "content_safety_enabled", Value: ConfigValue("true"), Category: "内容安全", Description: "输入输出内容安全提示开关", ChangePolicy: "即时生效并留痕", UpdatedBy: "平台管理员", Sort: 22, CreatedAt: now.Add(-72 * time.Hour), UpdatedAt: now.Add(-24 * time.Hour)},
 	}
 	for i := range extraConfigs {
 		if err := seedInsert(db, &extraConfigs[i]); err != nil {

@@ -1,6 +1,9 @@
 package app
 
 import (
+	"database/sql/driver"
+	"fmt"
+	"strconv"
 	"time"
 
 	"gorm.io/datatypes"
@@ -592,9 +595,51 @@ type RateLimitHit struct {
 
 func (RateLimitHit) TableName() string { return "rate_limit_hits" }
 
+type ConfigValue []byte
+
+func (c *ConfigValue) Scan(value any) error {
+	if value == nil {
+		*c = nil
+		return nil
+	}
+	switch v := value.(type) {
+	case []byte:
+		*c = append((*c)[:0], v...)
+	case string:
+		*c = ConfigValue(v)
+	case int64:
+		*c = ConfigValue(strconv.FormatInt(v, 10))
+	case float64:
+		*c = ConfigValue(strconv.FormatFloat(v, 'f', -1, 64))
+	case bool:
+		if v {
+			*c = ConfigValue("true")
+		} else {
+			*c = ConfigValue("false")
+		}
+	default:
+		*c = ConfigValue(fmt.Sprint(v))
+	}
+	return nil
+}
+
+func (c ConfigValue) Value() (driver.Value, error) {
+	if c == nil {
+		return nil, nil
+	}
+	return string(c), nil
+}
+
+func (c ConfigValue) MarshalJSON() ([]byte, error) {
+	if len(c) == 0 {
+		return []byte("null"), nil
+	}
+	return []byte(c), nil
+}
+
 type SystemConfig struct {
 	Key          string         `gorm:"primaryKey" json:"key"`
-	Value        datatypes.JSON `json:"value"`
+	Value        ConfigValue    `json:"value"`
 	Category     string         `json:"category"`
 	Description  string         `json:"description"`
 	ChangePolicy string         `json:"changePolicy"`
