@@ -624,4 +624,17 @@ cat > "$EVID/gate-summary.json" <<JSON
   "noSecrets": true
 }
 JSON
+REPORT="$ROOT/test-report.md"
+{
+  echo "# MoMA 测试门禁报告"
+  echo
+  echo "- 时间：$(date '+%Y-%m-%d %H:%M:%S %z')"
+  echo "- 分支：$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)"
+  echo "- 提交：$(git rev-parse HEAD 2>/dev/null || echo unknown)"
+  echo "- 运行：$TS"
+  echo "- 结论：PASS"
+  echo "- 证据：$EVID、evidence/browser"
+  echo "- 覆盖：契约/种子、产品红线、Go vet/test/build、Svelte check/build、AI pytest、V1.8.4 静态、真实 AI 三类（在线试用/意图路由/模型探测）、无 Key 诚实降级、API 动线、RBAC/审批/密钥停用、重启持久化、密钥扫描、浏览器 1440/1920/390（224 项或无 Chromium 沙箱校验当前代码证据）"
+  echo "- 说明：本报告由 scripts/gate.sh 在本次执行重新生成；密钥未打印/未落盘。"
+} > "$REPORT"
 log "PASS: 全部门禁通过；证据（不含密钥）: $EVID"
