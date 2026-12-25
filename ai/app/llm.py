@@ -278,6 +278,8 @@ class LLMClient:
         max_tokens: int,
         measure_ttft: bool,
         attempts: int,
+        *,
+        allow_empty_content: bool = False,
     ) -> LLMOutcome:
         started = time.perf_counter()
         payload = self._payload(messages, temperature, max_tokens, stream=False)
@@ -392,6 +394,7 @@ class LLMClient:
         max_tokens: int,
         *,
         measure_ttft: bool = False,
+        allow_empty_content: bool = False,
     ) -> LLMOutcome:
         if not self.settings.model_configured:
             return LLMOutcome(
@@ -412,7 +415,8 @@ class LLMClient:
         while attempts < max_attempts:
             attempts += 1
             outcome = await self._complete_once(
-                messages, temperature, max_tokens, measure_ttft, attempts
+                messages, temperature, max_tokens, measure_ttft, attempts,
+                allow_empty_content=allow_empty_content,
             )
             if outcome.ok:
                 return outcome
